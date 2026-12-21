@@ -1,0 +1,1736 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: MOOC
+meta:
+  id: wrk_01206bc881eb430f8cab658765b0bf56
+  created: 1757808934917
+  modified: 1757808934917
+  description: ""
+collection:
+  - name: User
+    meta:
+      id: fld_118125d5c8e54675bf79f732e7ac6c23
+      created: 1757873464535
+      modified: 1764032663447
+      sortKey: -1762471840810.5
+      description: ""
+    children:
+      - url: "{{ _.baseURl }}/users/register"
+        name: Criar Usuario (TODOS)
+        meta:
+          id: req_c089cabde813459596870b550e69472c
+          created: 1757808939729
+          modified: 1763244054537
+          isPrivate: false
+          description: ""
+          sortKey: -1759090531391
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"fullName": "Matheus Laurentino",
+            	"cpf": "41156946026",
+            	"birthDate": "2003-11-29",
+            	"email": "matheus2@gmail.com",
+            	"password": "Senha123"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/10.3.1
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/auth/login"
+        name: Login (TODOS)
+        meta:
+          id: req_02f70b4f8d33423ba4884c5cefdea672
+          created: 1757873476510
+          modified: 1764029471041
+          isPrivate: false
+          description: ""
+          sortKey: -1759091090555
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"email": "estudante@mooc.ifpr.edu.br",
+            	"password": "senha"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/11.6.0
+        scripts:
+          afterResponse: >-
+            // Script para a aba Tests do request de login
+
+            const response = insomnia.response;
+
+
+            try {
+              const responseBody = JSON.parse(response.getBody())
+              
+              // Verifica se o login foi bem-sucedido (status 200)
+              if (response.getStatusCode() === 200) {
+                
+                let jwtToken = null;
+                
+                // Tenta encontrar o token nas estruturas mais comuns
+                if (insomnia.response.text().access_token) {
+                  jwtToken = insomnia.response.text().access_token;
+                }
+                else if (insomnia.response.text().token) {
+                  jwtToken = insomnia.response.text().token;
+                }
+                else if (insomnia.response.text().data && insomnia.response.text().data.token) {
+                  jwtToken = insomnia.response.text().data.token;
+                }
+                else if (insomnia.response.text().data && insomnia.response.text().data.access_token) {
+                  jwtToken = insomnia.response.text().data.access_token;
+                }
+                
+                if (jwtToken) {
+                  // Salva no ambiente global
+                  insomnia.environment.set('jwt_token', jwtToken);
+                  insomnia.environment.set('authorization_header', `Bearer ${jwtToken}`);
+                  
+                  console.log('✅ JWT Token capturado e salvo!');
+                  console.log('Token:', jwtToken.substring(0, 30) + '...');
+                  
+                } else {
+                  console.log('❌ JWT Token não encontrado no response');
+                  console.log('Response completo:', JSON.stringify(insomnia.response.text(), null, 2));
+                }
+                
+              } else {
+                console.log('❌ Login falhou, status:', response.getStatusCode());
+              }
+
+              
+            } catch (error) {
+              console.log('❌ Erro ao processar response:', error.message);
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/users/count/students"
+        name: Quantidade de Alunos Cadastrados (ADM)
+        meta:
+          id: req_77c2eefbbb1d4a658f1ed11ad1d51e46
+          created: 1763238175601
+          modified: 1763238250855
+          isPrivate: false
+          description: ""
+          sortKey: -1759089972227
+        method: GET
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"email": "estudante@mooc.ifpr.edu.br",
+            	"password": "senha"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        scripts:
+          afterResponse: >-
+            // Script para a aba Tests do request de login
+
+            const response = insomnia.response;
+
+
+            try {
+              const responseBody = JSON.parse(response.getBody())
+              
+              // Verifica se o login foi bem-sucedido (status 200)
+              if (response.getStatusCode() === 200) {
+                
+                let jwtToken = null;
+                
+                // Tenta encontrar o token nas estruturas mais comuns
+                if (insomnia.response.text().access_token) {
+                  jwtToken = insomnia.response.text().access_token;
+                }
+                else if (insomnia.response.text().token) {
+                  jwtToken = insomnia.response.text().token;
+                }
+                else if (insomnia.response.text().data && insomnia.response.text().data.token) {
+                  jwtToken = insomnia.response.text().data.token;
+                }
+                else if (insomnia.response.text().data && insomnia.response.text().data.access_token) {
+                  jwtToken = insomnia.response.text().data.access_token;
+                }
+                
+                if (jwtToken) {
+                  // Salva no ambiente global
+                  insomnia.environment.set('jwt_token', jwtToken);
+                  insomnia.environment.set('authorization_header', `Bearer ${jwtToken}`);
+                  
+                  console.log('✅ JWT Token capturado e salvo!');
+                  console.log('Token:', jwtToken.substring(0, 30) + '...');
+                  
+                } else {
+                  console.log('❌ JWT Token não encontrado no response');
+                  console.log('Response completo:', JSON.stringify(insomnia.response.text(), null, 2));
+                }
+                
+              } else {
+                console.log('❌ Login falhou, status:', response.getStatusCode());
+              }
+
+              
+            } catch (error) {
+              console.log('❌ Erro ao processar response:', error.message);
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/users/me"
+        name: Atualizar Dados Pessoais (LOGADOS)
+        meta:
+          id: req_b9c368d384124c0eb96f01227d578347
+          created: 1763241745188
+          modified: 1764032806813
+          isPrivate: false
+          description: ""
+          sortKey: -1745091833263.5
+        method: PUT
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"fullName": "Matheus Laurentino Alves",
+            	"cpf": "67171046001",
+            	"birthDate": "2003-11-29",
+            	"email": "estudante@mooc.ifpr.edu.br"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/10.3.1
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/users/4/status"
+        name: Atualizar Status de Ativo de Aluno (ADM)
+        meta:
+          id: req_7bae6428384a481e8f5b93dfc47a497e
+          created: 1763242952929
+          modified: 1763244039711
+          isPrivate: false
+          description: ""
+          sortKey: -1759089273272
+        method: PATCH
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"active": "true"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/10.3.1
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/users"
+        name: Buscar Alunos Cadastrados (ADM)
+        meta:
+          id: req_2026c3230ab34b34b867ec848338655a
+          created: 1763243628071
+          modified: 1763243782166
+          isPrivate: false
+          description: ""
+          sortKey: -1759089413063
+        method: GET
+        parameters:
+          - name: name
+            value: ""
+          - name: email
+            value: ""
+          - name: active
+            value: ""
+          - name: page
+            value: ""
+          - name: size
+            value: ""
+          - name: direction
+            value: ""
+        headers:
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        scripts:
+          afterResponse: >-
+            // Script para a aba Tests do request de login
+
+            const response = insomnia.response;
+
+
+            try {
+              const responseBody = JSON.parse(response.getBody())
+              
+              // Verifica se o login foi bem-sucedido (status 200)
+              if (response.getStatusCode() === 200) {
+                
+                let jwtToken = null;
+                
+                // Tenta encontrar o token nas estruturas mais comuns
+                if (insomnia.response.text().access_token) {
+                  jwtToken = insomnia.response.text().access_token;
+                }
+                else if (insomnia.response.text().token) {
+                  jwtToken = insomnia.response.text().token;
+                }
+                else if (insomnia.response.text().data && insomnia.response.text().data.token) {
+                  jwtToken = insomnia.response.text().data.token;
+                }
+                else if (insomnia.response.text().data && insomnia.response.text().data.access_token) {
+                  jwtToken = insomnia.response.text().data.access_token;
+                }
+                
+                if (jwtToken) {
+                  // Salva no ambiente global
+                  insomnia.environment.set('jwt_token', jwtToken);
+                  insomnia.environment.set('authorization_header', `Bearer ${jwtToken}`);
+                  
+                  console.log('✅ JWT Token capturado e salvo!');
+                  console.log('Token:', jwtToken.substring(0, 30) + '...');
+                  
+                } else {
+                  console.log('❌ JWT Token não encontrado no response');
+                  console.log('Response completo:', JSON.stringify(insomnia.response.text(), null, 2));
+                }
+                
+              } else {
+                console.log('❌ Login falhou, status:', response.getStatusCode());
+              }
+
+              
+            } catch (error) {
+              console.log('❌ Erro ao processar response:', error.message);
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/users/me"
+        name: Buscar Dados Pessoais (LOGADOS)
+        meta:
+          id: req_a5ade264d26d4af3961607528e770c20
+          created: 1763244029278
+          modified: 1763244061448
+          isPrivate: false
+          description: ""
+          sortKey: -1759089133481
+        method: GET
+        parameters:
+          - name: name
+            value: ""
+          - name: email
+            value: ""
+          - name: active
+            value: ""
+          - name: page
+            value: ""
+          - name: size
+            value: ""
+          - name: direction
+            value: ""
+        headers:
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        scripts:
+          afterResponse: >-
+            // Script para a aba Tests do request de login
+
+            const response = insomnia.response;
+
+
+            try {
+              const responseBody = JSON.parse(response.getBody())
+              
+              // Verifica se o login foi bem-sucedido (status 200)
+              if (response.getStatusCode() === 200) {
+                
+                let jwtToken = null;
+                
+                // Tenta encontrar o token nas estruturas mais comuns
+                if (insomnia.response.text().access_token) {
+                  jwtToken = insomnia.response.text().access_token;
+                }
+                else if (insomnia.response.text().token) {
+                  jwtToken = insomnia.response.text().token;
+                }
+                else if (insomnia.response.text().data && insomnia.response.text().data.token) {
+                  jwtToken = insomnia.response.text().data.token;
+                }
+                else if (insomnia.response.text().data && insomnia.response.text().data.access_token) {
+                  jwtToken = insomnia.response.text().data.access_token;
+                }
+                
+                if (jwtToken) {
+                  // Salva no ambiente global
+                  insomnia.environment.set('jwt_token', jwtToken);
+                  insomnia.environment.set('authorization_header', `Bearer ${jwtToken}`);
+                  
+                  console.log('✅ JWT Token capturado e salvo!');
+                  console.log('Token:', jwtToken.substring(0, 30) + '...');
+                  
+                } else {
+                  console.log('❌ JWT Token não encontrado no response');
+                  console.log('Response completo:', JSON.stringify(insomnia.response.text(), null, 2));
+                }
+                
+              } else {
+                console.log('❌ Login falhou, status:', response.getStatusCode());
+              }
+
+              
+            } catch (error) {
+              console.log('❌ Erro ao processar response:', error.message);
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Course
+    meta:
+      id: fld_3f658cb719fd4395b8840a4922fe9d91
+      created: 1759088848433
+      modified: 1761097220421
+      sortKey: -1761096117949
+      description: ""
+    children:
+      - url: "{{ _.baseURl }}/courses"
+        name: Criar Novo Curso (ADM)
+        meta:
+          id: req_b1879412f71c4fe5a4aeeed04e1ee27f
+          created: 1759088843514
+          modified: 1764029510990
+          isPrivate: false
+          description: ""
+          sortKey: -1759088853899
+        method: POST
+        body:
+          mimeType: application/json
+          text: >-
+            {
+              "nome": "Desenvolvimento Web com Spring Boot",
+              "descricao": "Curso completo de desenvolvimento web utilizando Spring Boot, cobrindo desde conceitos básicos até tópicos avançados como segurança, testes e deploy. Os alunos aprenderão a criar APIs RESTful, trabalhar com banco de dados, implementar autenticação e autorização, além de boas práticas de desenvolvimento.",
+              "areaConhecimentoId": 1,
+              "campusId": 2,
+              "nomeProfessor": "Dr. João Silva Santos",
+              "cargaHoraria": 80,
+              "visible": true
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/courses/3"
+        name: Atualizar Dados Curso (ADM)
+        meta:
+          id: req_08b6efb7b9da4a77b051cd69e938a8a0
+          created: 1759457065136
+          modified: 1761611105360
+          isPrivate: false
+          description: ""
+          sortKey: -1759088853883.375
+        method: PUT
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "name": "Desenvolvimento Web com Spring Boot",
+              "description": "Atualização 123",
+              "knowledgeAreaId": 1,
+              "campusId": 2,
+              "professorName": "Dr. João Silva Santos",
+              "workload": 80,
+              "visible": false
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/courses/4"
+        name: Buscar Curso por id (TODOS)
+        meta:
+          id: req_b06e9cc155444a15a2052c722274f6aa
+          created: 1759457085165
+          modified: 1763938455842
+          isPrivate: false
+          description: ""
+          sortKey: -1759088853849
+        method: GET
+        body:
+          mimeType: application/json
+          text: ""
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/courses"
+        name: Buscar Cursos com Filtros (TODOS)
+        meta:
+          id: req_e0e0bc64ed1c46ab982763376a05af37
+          created: 1759457258314
+          modified: 1764031259593
+          isPrivate: false
+          description: ""
+          sortKey: -1759088853861.5
+        method: GET
+        parameters:
+          - name: name
+            value: Banco de Dados
+            disabled: true
+          - name: visible
+            value: "true"
+            disabled: true
+          - name: knowledgeAreaId
+            value: "3"
+            disabled: true
+          - name: campusId
+            value: "1"
+            disabled: true
+          - name: enrolled
+            value: "true"
+            description: ""
+            disabled: true
+          - name: sortBy
+            value: id
+            description: ""
+            disabled: false
+          - name: page
+            value: ""
+          - name: size
+            value: ""
+          - name: direction
+            value: asc
+        headers:
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: true
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/courses/1"
+        name: Mudar Visibilidade Curso (ADM)
+        meta:
+          id: req_cfa92ff7afb54518935f61a250675e19
+          created: 1759457359435
+          modified: 1763940259693
+          isPrivate: false
+          description: ""
+          sortKey: -1759088853880.25
+        method: PATCH
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"visivel": true
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/courses/4/thumbnail"
+        name: Adicionar / Atualizar Thumb do curso (ADM
+        meta:
+          id: req_b9fd98f933e944788a5088ee8c53496b
+          created: 1761008254818
+          modified: 1763938477940
+          isPrivate: false
+          description: ""
+          sortKey: -1759088853886.5
+        method: POST
+        body:
+          mimeType: multipart/form-data
+          params:
+            - name: "thumbnail   "
+              value: ""
+              description: ""
+              disabled: false
+              multiline: true
+              fileName: C:\Users\Matheus\Pictures\Screenshots\Captura de tela 2024-08-20
+                172241.png
+              type: file
+        headers:
+          - name: Content-Type
+            value: multipart/form-data
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - name: Lesson
+        meta:
+          id: fld_a92f977b5a8444e7b5bf6c3b69ae5486
+          created: 1759796595820
+          modified: 1759798563616
+          sortKey: -1759088853724
+          description: ""
+        children:
+          - url: "{{ _.baseURl }}/courses/1/lessons"
+            name: Criar Aula (ADM)
+            meta:
+              id: req_2be47d7b567845e6b277a561214cc57b
+              created: 1759796604285
+              modified: 1761096925328
+              isPrivate: false
+              description: ""
+              sortKey: -1759796598495
+            method: POST
+            body:
+              mimeType: application/json
+              text: >-
+                {
+                  "cursoId": 1,
+                  "titulo": "titulo",
+                  "descricao": "Curso completo de desenvolvimento web utilizando Spring Boot, cobrindo desde conceitos básicos até tópicos avançados como segurança, testes e deploy. Os alunos aprenderão a criar APIs RESTful, trabalhar com banco de dados, implementar autenticação e autorização, além de boas práticas de desenvolvimento",
+                  "urlVideo": "https://www.youtube.com/watch?v=QsSUbuYeEFk"
+                }
+            headers:
+              - name: Content-Type
+                value: application/json
+              - name: User-Agent
+                value: insomnia/11.6.0
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{ _.jwt_token }}"
+              prefix: "Bearer "
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{ _.baseURl }}/courses/1/lessons/1"
+            name: Atualizar Aula (ADM)
+            meta:
+              id: req_6c6ca58329ff436b9cc8433caa0d1632
+              created: 1759797173238
+              modified: 1761096935424
+              isPrivate: false
+              description: ""
+              sortKey: -1759444805167.5
+            method: PUT
+            body:
+              mimeType: application/json
+              text: >-
+                {
+                  "titulo": "titulo atualizado3",
+                  "descricao": "Curso completo de desenvolvimento web utilizando Spring Boot, cobrindo desde conceitos básicos até tópicos avançados como segurança, testes e deploy. Os alunos aprenderão a criar APIs RESTful, trabalhar com banco de dados, implementar autenticação e autorização, além de boas práticas de desenvolvimento",
+                  "urlVideo": "https://www.youtube.com/watch?v=QsSUbuYeEFk"
+                }
+            headers:
+              - name: Content-Type
+                value: application/json
+              - name: User-Agent
+                value: insomnia/11.6.0
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{ _.jwt_token }}"
+              prefix: "Bearer "
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{ _.baseURl }}/courses/1/lessons/1"
+            name: Buscar Aula por ID (USUA LOGADO)
+            meta:
+              id: req_a3ac1da6f0d84ff7a58a181aecfb8cff
+              created: 1759797642281
+              modified: 1763517647485
+              isPrivate: false
+              description: ""
+              sortKey: -1759268908503.75
+            method: GET
+            headers:
+              - name: User-Agent
+                value: insomnia/11.6.0
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{ _.jwt_token }}"
+              prefix: "Bearer "
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{ _.baseURl }}/courses/1/lessons"
+            name: Buscar Aulas por Curso ID (TODOS)
+            meta:
+              id: req_69ccea7c27b64bde905809c48c357e5c
+              created: 1759797674028
+              modified: 1763517474644
+              isPrivate: false
+              description: ""
+              sortKey: -1759180960171.875
+            method: GET
+            headers:
+              - name: User-Agent
+                value: insomnia/11.6.0
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{ _.jwt_token }}"
+              prefix: "Bearer "
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{ _.baseURl }}/courses/1/lessons/reorder"
+            name: Alterar Ordem das Aulas (ADM)
+            meta:
+              id: req_4a9dbecc16cd4637972c39f680273a12
+              created: 1759882936643
+              modified: 1761096947295
+              isPrivate: false
+              description: ""
+              sortKey: -1759356856835.625
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                  "aulas": [
+                    {"id": 33, "ordemAula": 4},
+                    {"id": 3, "ordemAula": 3},
+                    {"id": 2, "ordemAula": 2},
+                    {"id": 1, "ordemAula": 1}
+                  ]
+                }
+            headers:
+              - name: Content-Type
+                value: application/json
+              - name: User-Agent
+                value: insomnia/11.6.0
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{ _.jwt_token }}"
+              prefix: "Bearer "
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{ _.baseURl }}/courses/1/lessons/5"
+            name: Excluir Aula (ADM)
+            meta:
+              id: req_92f70c3bcbb045c5b731e3e3ee61b4f7
+              created: 1763512712699
+              modified: 1763513025030
+              isPrivate: false
+              description: ""
+              sortKey: -1759312882669.6875
+            method: DELETE
+            headers:
+              - name: User-Agent
+                value: insomnia/11.6.0
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{ _.jwt_token }}"
+              prefix: "Bearer "
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+  - name: Área de Conhecimento
+    meta:
+      id: fld_a185742bfd5247c3b28a61f6bcbf6cef
+      created: 1759092997586
+      modified: 1761097133689
+      sortKey: -1758633079471.25
+      description: ""
+    children:
+      - url: "{{ _.baseURl }}/knowledge-area"
+        name: Criar Área de Conhecimento (ADM)
+        meta:
+          id: req_824c9b2010854af38e0c5a10833242ff
+          created: 1759093009941
+          modified: 1763239908088
+          isPrivate: false
+          description: ""
+          sortKey: -1759093011840
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"name": "Informática",
+            	"visible": true
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/knowledge-area"
+        name: Buscar Áreas de Conhecimento (TODOS)
+        meta:
+          id: req_bf90803badc649249aee78737921d59e
+          created: 1759095806154
+          modified: 1763239889297
+          isPrivate: false
+          description: ""
+          sortKey: -1759092052412.5
+        method: GET
+        parameters:
+          - name: name
+            value: tecnologia
+            description: ""
+            disabled: true
+          - name: active
+            value: "true"
+            description: ""
+            disabled: true
+          - name: page
+            value: "1"
+            description: ""
+            disabled: true
+          - name: size
+            value: "1000000"
+            description: ""
+            disabled: false
+          - name: direction
+            value: desc
+            description: ""
+            disabled: true
+        headers:
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/knowledge-area/6"
+        name: Editar Área de Conhecimento (ADM)
+        meta:
+          id: req_0249ed93a5da4391b7d4925e7f81cb40
+          created: 1763239880461
+          modified: 1763239979116
+          isPrivate: false
+          description: ""
+          sortKey: -1759092771983.125
+        method: PUT
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"name": "Informática",
+            	"visible": true
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Campus
+    meta:
+      id: fld_1bfb675a72f44caa9bf17e869df59203
+      created: 1759097517511
+      modified: 1759798535678
+      sortKey: -1758481156484
+      description: ""
+    children:
+      - url: "{{ _.baseURl }}/campus"
+        name: Criar Campus (ADM)
+        meta:
+          id: req_59e1de0476c04487b9c9233747f1762f
+          created: 1759097517512
+          modified: 1763239013899
+          isPrivate: false
+          description: ""
+          sortKey: -1759093011840
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"name": "IFPR campus Foz do Iguaçus",
+            	"visible": true
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/campus"
+        name: Buscar Campus (TODOS)
+        meta:
+          id: req_d9fedcc644084a709cc52ec62e33d14f
+          created: 1759097517513
+          modified: 1761097199266
+          isPrivate: false
+          description: ""
+          sortKey: -1759092052412.5
+        method: GET
+        parameters:
+          - name: name
+            value: tecnologia
+            description: ""
+            disabled: true
+          - name: active
+            value: "true"
+            description: ""
+            disabled: true
+          - name: page
+            value: "1"
+            description: ""
+            disabled: true
+          - name: size
+            value: "1"
+            description: ""
+            disabled: true
+          - name: direction
+            value: desc
+            description: ""
+            disabled: true
+        headers:
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/campus/7"
+        name: Editar Campus (ADM)
+        meta:
+          id: req_84d0b994d20d4358a406b403d8ec6938
+          created: 1763239066674
+          modified: 1763239591543
+          isPrivate: false
+          description: ""
+          sortKey: -1759092532126.25
+        method: PUT
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"name": "IFPR -Campus Paranaguá",
+            	"visible": false
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Matricula
+    meta:
+      id: fld_ebb52eb7e0e24969b62a0f944dc64195
+      created: 1760399451587
+      modified: 1761097228497
+      sortKey: -1761096117899
+      description: ""
+    children:
+      - url: "{{ _.baseURl }}/enrollments"
+        name: Inscrever-se (ALUNO)
+        meta:
+          id: req_45497eedb82f43d19d62c89bebebb2a1
+          created: 1760399467348
+          modified: 1763940959012
+          isPrivate: false
+          description: ""
+          sortKey: -1760408852734
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "cursoId": 3
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/enrollments/my-courses"
+        name: Buscar Meus Cursos (ALUNO)
+        meta:
+          id: req_842f20c058ed4d1d96e50c865865d312
+          created: 1760577280248
+          modified: 1763432134727
+          isPrivate: false
+          description: ""
+          sortKey: -1760408852634
+        method: GET
+        parameters:
+          - name: nome
+            value: ""
+          - name: concluido
+            value: ""
+          - name: knowledgeAreaId
+            value: ""
+          - name: campusId
+            value: "1"
+          - name: page
+            value: ""
+          - name: size
+            value: ""
+          - name: direction
+            value: ""
+        headers:
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/enrollments/courses-with-certificate-status"
+        name: Buscar Meus Cursos Concluidos (ALUNO)
+        meta:
+          id: req_47832b25ea9b4c84866e398bf032e3e6
+          created: 1763433565271
+          modified: 1763434185721
+          isPrivate: false
+          description: ""
+          sortKey: -1760408852584
+        method: GET
+        parameters:
+          - name: nome
+            value: ""
+          - name: status
+            value: ""
+          - name: knowledgeAreaId
+            value: ""
+          - name: campusId
+            value: ""
+          - name: page
+            value: ""
+          - name: size
+            value: ""
+          - name: direction
+            value: ""
+        headers:
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - name: Progresso
+        meta:
+          id: fld_6072860d3d8342c1a20552d2244039b5
+          created: 1760408852534
+          modified: 1760408852534
+          sortKey: -1760408852534
+          description: ""
+        children:
+          - url: "{{ _.baseURl }}/enrollments/3/lessons/100/progress"
+            name: ProgressoAula (ALUNO)
+            meta:
+              id: req_acecc2a06f614228bf115bfb0636420f
+              created: 1760408866157
+              modified: 1763514116766
+              isPrivate: false
+              description: ""
+              sortKey: -1760408871563
+            method: POST
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                	"concluido": true
+                }
+            headers:
+              - name: Content-Type
+                value: application/json
+              - name: User-Agent
+                value: insomnia/11.6.0
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{ _.jwt_token }}"
+              prefix: "Bearer "
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+  - name: Solicitação Certificado
+    meta:
+      id: fld_4c096c84c0e24873989a5b2285fb9b4e
+      created: 1761096117849
+      modified: 1761096117849
+      sortKey: -1761096117849
+      description: ""
+    children:
+      - url: "{{ _.baseURl }}/certificate-requests"
+        name: Buscar Solicitações (ADM)
+        meta:
+          id: req_50ecd39d8f944ba592834cf426d1534f
+          created: 1761096128891
+          modified: 1761097941299
+          isPrivate: false
+          description: ""
+          sortKey: -1761096121658
+        method: GET
+        parameters:
+          - name: status
+            value: reprovado
+            description: ""
+            disabled: false
+          - name: page
+            value: ""
+            description: ""
+            disabled: false
+          - name: size
+            value: ""
+            description: ""
+            disabled: false
+          - name: direction
+            value: ""
+            description: ""
+            disabled: false
+        headers:
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/certificate-requests/a8c40246-07c2-4a24-982c-615f85f5b1cc"
+        name: Aprovar Solicitação por ID (ADM)
+        meta:
+          id: req_d828226ad7844091b2161831e6a04067
+          created: 1761096243866
+          modified: 1761096719448
+          isPrivate: false
+          description: ""
+          sortKey: -1760752496610.5
+        method: PATCH
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"status": "aprovado",
+            	"motivoReprovacao": "opcional"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/certificate-requests"
+        name: Aprovar Solicitação Batch (ADM)
+        meta:
+          id: req_437e7ffa89174bb6ad4a1004f76ddaab
+          created: 1761096366590
+          modified: 1761096630685
+          isPrivate: false
+          description: ""
+          sortKey: -1760580684086.75
+        method: PATCH
+        body:
+          mimeType: application/json
+          text: |-
+            [
+            	{
+            		"requestId": "",
+            		"status": "aprovado",
+            		"motivoReprovacao": "opcional"
+            	}
+            ]
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/certificate-requests/a8c40246-07c2-4a24-982c-615f85f5b1cc"
+        name: Buscar Solicitação por ID (ADM)
+        meta:
+          id: req_3c04327406604500af651ca65ada7d0f
+          created: 1761096569528
+          modified: 1761096609251
+          isPrivate: false
+          description: ""
+          sortKey: -1760924309134.25
+        method: GET
+        headers:
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/certificate-requests/count/pending"
+        name: Quantidade Solicitações Pendentes (ADM)
+        meta:
+          id: req_7aaf8acda59c4c88a1e4687319c6e214
+          created: 1761096657566
+          modified: 1761096665716
+          isPrivate: false
+          description: ""
+          sortKey: -1760838402872.375
+        method: GET
+        headers:
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Certificados
+    meta:
+      id: fld_abd248ece13b4c99833e3b84a6070cd3
+      created: 1761514036588
+      modified: 1761514036588
+      sortKey: -1761514036588
+      description: ""
+    children:
+      - url: "{{ _.baseURl }}/certificates/generate"
+        name: Gerar Certificado (ALUNO)
+        meta:
+          id: req_3ccff04f31dc48d18882a9d0bc8c98ae
+          created: 1761514067693
+          modified: 1764031944096
+          isPrivate: false
+          description: ""
+          sortKey: -1761514073941
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "enrollmentId": 3
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/certificates/validate/code"
+        name: Validar Certificado Por Codigo (TODOS)
+        meta:
+          id: req_2ef5934edbd24f009e759e72323bf8f1
+          created: 1761520192318
+          modified: 1761699369020
+          isPrivate: false
+          description: ""
+          sortKey: -1761305097799.5
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "certificateCode": "cad87dbb-2b03-4ef7-97d1-a940c93c0c43"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: true
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/certificates/validate/pdf"
+        name: Validar Certificado Por Arquivo (TODOS)
+        meta:
+          id: req_bdbbe45735f84f1abf601d23912eec70
+          created: 1761520287276
+          modified: 1761699441721
+          isPrivate: false
+          description: ""
+          sortKey: -1761200609728.75
+        method: POST
+        body:
+          mimeType: multipart/form-data
+          params:
+            - name: file
+              value: ""
+              description: ""
+              disabled: false
+              multiline: true
+              fileName: C:\Users\Matheus\Downloads\certificado-mooc-ifpr---- (1).pdf
+              type: file
+        headers:
+          - name: Content-Type
+            value: multipart/form-data
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl
+          }}/certificates/validate/code/cad87dbb-2b03-4ef7-97d1-a940c93c0c43"
+        name: Validar Certificado Por Codigo (TODOS)
+        meta:
+          id: req_c8f6d373e50d4ab4a03a425c0aefa22c
+          created: 1761699654173
+          modified: 1761699753062
+          isPrivate: false
+          description: ""
+          sortKey: -1761252853764.125
+        method: GET
+        headers:
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: true
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Auto Aprovação
+    meta:
+      id: fld_11230aee04914eaa94fa90acffb4b78f
+      created: 1763429645033
+      modified: 1763512667508
+      sortKey: -1761992938699.25
+      description: ""
+    children:
+      - url: "{{ _.baseURl }}/admin/auto-approve"
+        name: Atualizar Aprovação Automática (ADM)
+        meta:
+          id: req_b38b23745b524c60981f650614a5693f
+          created: 1763429677063
+          modified: 1763430628682
+          isPrivate: false
+          description: ""
+          sortKey: -1763429679560
+        method: PATCH
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "enabled": false
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.baseURl }}/admin/auto-approve"
+        name: Buscar Status Aprovação Automática (ADM)
+        meta:
+          id: req_b58e6f9361d347328d62f72ada493ba0
+          created: 1763430648650
+          modified: 1763430670927
+          isPrivate: false
+          description: ""
+          sortKey: -1762471876750.5
+        method: GET
+        headers:
+          - name: User-Agent
+            value: insomnia/11.6.0
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{ _.jwt_token }}"
+          prefix: "Bearer "
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_35488ce7784501525d7fdd16a2cdbad5cb205d5a
+    created: 1757808934919
+    modified: 1764032663443
+environments:
+  name: Local Host
+  meta:
+    id: env_35488ce7784501525d7fdd16a2cdbad5cb205d5a
+    created: 1757808934918
+    modified: 1764032663446
+    isPrivate: false
+  data:
+    baseURl: http://localhost:8080/mooc
+    jwt_token: "{% response 'body', 'req_02f70b4f8d33423ba4884c5cefdea672',
+      'b64::JC5hY2Nlc3NfdG9rZW4=::46b', 'never', 60 %}"
+  subEnvironments:
+    - name: Stage
+      meta:
+        id: env_a26b9bee106d4e28b87578115a4f638a
+        created: 1763944258477
+        modified: 1763944288919
+        isPrivate: false
+        sortKey: 1763944258477
+      data:
+        baseURl: http://200.17.101.2:8000/mooc
+        jwt_token: "{% response 'body', 'req_02f70b4f8d33423ba4884c5cefdea672',
+          'b64::JC5hY2Nlc3NfdG9rZW4=::46b', 'never', 60 %}"

@@ -5,6 +5,7 @@ import ifpr.edu.br.mooc.entity.enums.UserRole;
 import ifpr.edu.br.mooc.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -18,6 +19,9 @@ public class DataSeeder implements CommandLineRunner {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+
+    @Value("${admin.initial-password:senha}")
+    private String adminInitialPassword;
 
     @Override
     public void run(String... args) throws Exception {
@@ -42,7 +46,7 @@ public class DataSeeder implements CommandLineRunner {
                 .cpf("00000000000")
                 .birthDate(LocalDate.of(1990, 1, 1))
                 .email("admin@mooc.ifpr.edu.br")
-                .password(passwordEncoder.encode("senha"))
+                .password(passwordEncoder.encode(adminInitialPassword))
                 .active(true)
                 .userRole(UserRole.ADMIN)
                 .build();

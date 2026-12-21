@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mooc
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d mooc"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/mooc
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:?defina ADMIN_INITIAL_PASSWORD no .env}
+      SERVER_BASE_URL: ${SERVER_PUBLIC_URL:-http://localhost:8080}
+      FRONTEND_BASE_URL: ${FRONTEND_PUBLIC_URL:-http://localhost:3000}
+      UPLOADS_PATH: /mooc/uploads
+      KEYS_PATH: /mooc/keys
+    volumes:
+      - uploads:/mooc/uploads
+      - keys:/mooc/keys   # par de chaves RSA: perder este volume invalida a verificação dos certificados emitidos
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${SERVER_PUBLIC_URL:-http://localhost:8080}/mooc
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+volumes:
+  db-data:
+  uploads:
+  keys:

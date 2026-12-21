@@ -9,7 +9,7 @@ import styles from "./page.module.css";
 
 import { getCourses, getKnowledgeAreas, Course, KnowledgeArea } from "@/services/courseService";
 import { useAuth } from "@/hooks/useAuth";
-import fallbackImage from "@/assets/thumbnailInformaticaDoZero.png";
+import fallbackImage from "@/assets/thumbnail-padrao.png";
 
 const CourseCardLink = ({ course, children }: { course: Course, children: React.ReactNode }) => {
   const { user } = useAuth();

@@ -17,7 +17,7 @@ import Link from "next/link";
 import styles from "./HomePage.module.css";
 
 import { getCourses, Course } from "@/services/courseService";
-import fallbackImage from "@/assets/thumbnailInformaticaDoZero.png";
+import fallbackImage from "@/assets/thumbnail-padrao.png";
 import heroImage from "@/assets/pessoasLogin.png"; 
 
 const { Title, Paragraph, Text } = Typography;

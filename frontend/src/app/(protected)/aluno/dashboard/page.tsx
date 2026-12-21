@@ -18,7 +18,7 @@ import styles from "./DashboardPage.module.css";
 
 import { getCourses, Course } from "@/services/courseService";
 import { getMyCourses } from "@/services/enrollmentService";
-import fallbackImage from "@/assets/thumbnailInformaticaDoZero.png";
+import fallbackImage from "@/assets/thumbnail-padrao.png";
 
 const { Title } = Typography;
 const { Meta } = Card;

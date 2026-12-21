@@ -21,7 +21,7 @@ import { CSS } from '@dnd-kit/utilities';
 // IMPORT ATUALIZADO: Adicionado patchCourseVisibility
 import { getCourseDetails, CourseDetails, LessonSummary, patchCourseVisibility } from "@/services/courseService";
 import { apiRequest } from "@/services/api";
-import fallbackImage from "@/assets/mooc.jpeg";
+import fallbackImage from "@/assets/thumbnail-padrao.png";
 
 const { Title, Paragraph, Text } = Typography;
 

@@ -21,7 +21,7 @@ import styles from "./MeusCursosPage.module.css";
 
 import { getKnowledgeAreas, KnowledgeArea } from "@/services/courseService";
 import { getMyCourses } from "@/services/enrollmentService";
-import fallbackImage from "@/assets/thumbnailInformaticaDoZero.png";
+import fallbackImage from "@/assets/thumbnail-padrao.png";
 
 const { Title } = Typography;
 const { Search } = Input;

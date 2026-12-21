@@ -19,7 +19,7 @@ import styles from "./CertificadosPage.module.css";
 import { getCoursesWithCertificateStatus, CompletedCourse } from "@/services/enrollmentService";
 import { generateCertificate } from "@/services/certificateService";
 import { ApiError } from "@/services/api";
-import fallbackImage from "@/assets/thumbnailInformaticaDoZero.png";
+import fallbackImage from "@/assets/thumbnail-padrao.png";
 
 const { Title } = Typography;
 const { Search } = Input;

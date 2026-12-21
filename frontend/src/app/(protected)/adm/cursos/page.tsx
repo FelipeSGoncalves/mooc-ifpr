@@ -8,7 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { getCourses, getKnowledgeAreas, Course, KnowledgeArea } from "@/services/courseService";
-import fallbackImage from "@/assets/thumbnailInformaticaDoZero.png"; 
+import fallbackImage from "@/assets/thumbnail-padrao.png"; 
 
 const { Title } = Typography;
 const { Search } = Input;

@@ -13,7 +13,7 @@ import styles from "./page.module.css";
 import { getCourseDetails, CourseDetails, LessonSummary } from "@/services/courseService";
 import { enrollInCourse } from "@/services/enrollmentService"; 
 import { generateCertificate } from "@/services/certificateService";
-import fallbackImage from "@/assets/mooc.jpeg";
+import fallbackImage from "@/assets/thumbnail-padrao.png";
 
 import { ApiError } from "@/services/api";
 

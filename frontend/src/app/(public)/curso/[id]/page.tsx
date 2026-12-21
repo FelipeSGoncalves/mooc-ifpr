@@ -11,7 +11,7 @@ import Link from "next/link";
 import styles from "../../../(protected)/aluno/cursos/[id]/page.module.css"; 
 
 import { getCourseDetails, CourseDetails, LessonSummary } from "@/services/courseService";
-import fallbackImage from "@/assets/mooc.jpeg";
+import fallbackImage from "@/assets/thumbnail-padrao.png";
 
 const { Title, Paragraph, Text } = Typography;
 

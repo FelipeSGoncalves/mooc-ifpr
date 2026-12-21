@@ -212,6 +212,8 @@ export default function AulaPage() {
                 width="100%"
                 height="100%"
                 controls={true}
+                // rel=0: sugestões só do mesmo canal; iv_load_policy=3: sem anotações/cards
+                config={{ youtube: { rel: 0, iv_load_policy: 3 } }}
                 onLoadedMetadata={(e) => handleDuration((e.currentTarget as HTMLVideoElement).duration)}
                 onTimeUpdate={(e: React.SyntheticEvent<HTMLVideoElement>) => {
                   const video = e.currentTarget as HTMLVideoElement;

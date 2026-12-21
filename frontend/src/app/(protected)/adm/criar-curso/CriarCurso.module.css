@@ -1,0 +1,24 @@
+/* Adicione esta nova classe */
+.container {
+  background: #ffffff;
+  padding: 24px;
+  border-radius: var(--raio-borda-padrao, 8px);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* Estilos para a página Criar Curso */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.title {
+  margin: 0 !important;
+}
+
+.formActions {
+  margin-top: 16px;
+}

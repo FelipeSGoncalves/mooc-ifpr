@@ -1,6 +1,6 @@
 package ifpr.edu.br.mooc.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import ifpr.edu.br.mooc.exceptions.ErrorMessage;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

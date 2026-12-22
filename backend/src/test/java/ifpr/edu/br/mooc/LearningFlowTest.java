@@ -1,6 +1,6 @@
 package ifpr.edu.br.mooc;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import ifpr.edu.br.mooc.entity.User;
 import ifpr.edu.br.mooc.entity.enums.UserRole;
 import org.junit.jupiter.api.BeforeEach;

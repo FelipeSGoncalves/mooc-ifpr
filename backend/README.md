@@ -4,7 +4,7 @@ Sistema de gerenciamento de cursos online massivos (MOOC) desenvolvido para o IF
 
 ## 🚀 Tecnologias
 
-- **Backend**: Java 21 + Spring Boot 3.5.5
+- **Backend**: Java 21 + Spring Boot 4.1
 - **Banco de Dados**: PostgreSQL
 - **Autenticação**: JWT (JSON Web Tokens)
 - **Migrations**: Flyway

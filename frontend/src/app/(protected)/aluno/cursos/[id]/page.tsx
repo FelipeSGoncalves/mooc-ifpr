@@ -13,7 +13,7 @@ import styles from "./page.module.css";
 import { getCourseDetails, CourseDetails, LessonSummary } from "@/services/courseService";
 import { enrollInCourse } from "@/services/enrollmentService"; 
 import { generateCertificate } from "@/services/certificateService";
-import fallbackImage from "@/assets/thumbnail-padrao.png";
+import { brand } from "@/lib/brand";
 
 import { ApiError } from "@/services/api";
 
@@ -185,11 +185,11 @@ export default function AlunoCursoPage() {
 
           <Col xs={24} lg={8}>
             <Image
-              src={course.miniatura || fallbackImage}
+              src={course.miniatura || brand.defaultCover}
               alt={`Miniatura do curso ${course.nome}`}
               width={350}
               height={200}
-              style={{ width: '100%', height: 'auto', objectFit: 'cover', borderRadius: '12px' }}
+              style={{ width: '100%', height: 'auto', objectFit: 'cover', borderRadius: 'var(--raio-borda-medio)' }}
               priority
             />
             <div className={styles.actionButtonContainer}>
@@ -205,7 +205,7 @@ export default function AlunoCursoPage() {
             renderItem={(aula: LessonSummary) => (
               <List.Item
                 key={aula.id}
-                extra={course.inscricaoInfo?.estaInscrito && aula.concluido ? <CheckCircleOutlined style={{ color: '#52c41a' }} /> : null}
+                extra={course.inscricaoInfo?.estaInscrito && aula.concluido ? <CheckCircleOutlined style={{ color: 'var(--cor-sucesso)' }} /> : null}
               >
                 <List.Item.Meta
                   title={

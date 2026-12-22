@@ -18,7 +18,7 @@ import styles from "./DashboardPage.module.css";
 import { getCourses, Course } from "@/services/courseService";
 import { getMyCourses } from "@/services/enrollmentService";
 import CourseCarousel from "@/components/CourseCarousel";
-import fallbackImage from "@/assets/thumbnail-padrao.png";
+import { brand } from "@/lib/brand";
 
 const { Title } = Typography;
 const { Meta } = Card;
@@ -99,7 +99,7 @@ export default function AlunoDashboardPage() {
                   cover={
                     <Image
                       alt={course.nome}
-                      src={course.miniatura || fallbackImage}
+                      src={course.miniatura || brand.defaultCover}
                       width={300}
                       height={170}
                       style={{ objectFit: "cover" }}

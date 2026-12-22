@@ -39,7 +39,7 @@ export async function generateCertificate(enrollmentId: number) {
   const url = window.URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "certificado-mooc-ifpr.pdf";
+  a.download = "certificado.pdf";
   document.body.appendChild(a);
   a.click();
   a.remove();

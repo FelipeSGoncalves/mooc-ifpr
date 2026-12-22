@@ -12,10 +12,13 @@
 	<artifactId>mooc</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>mooc</name>
-	<description>Demo project mooc</description>
+	<description>Backend da plataforma Grallia</description>
 	<url/>
 	<licenses>
-		<license/>
+		<license>
+			<name>AGPL-3.0-only</name>
+			<url>https://www.gnu.org/licenses/agpl-3.0.html</url>
+		</license>
 	</licenses>
 	<developers>
 		<developer/>

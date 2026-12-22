@@ -9,7 +9,7 @@ import styles from "./page.module.css";
 
 import { getCourses, getKnowledgeAreas, Course, KnowledgeArea } from "@/services/courseService";
 import { useAuth } from "@/hooks/useAuth";
-import fallbackImage from "@/assets/thumbnail-padrao.png";
+import { brand } from "@/lib/brand";
 
 const CourseCardLink = ({ course, children }: { course: Course, children: React.ReactNode }) => {
   const { user } = useAuth();
@@ -78,12 +78,12 @@ export default function CatalogoCursos() {
         <header className={styles.header}>
           <h1 className={styles.title}>Catálogo de Cursos</h1>
           <p className={styles.subtitle}>
-            Explore os cursos disponíveis no MOOC IFPR.
+            Explore os cursos disponíveis na plataforma {brand.name}.
           </p>
         </header>
         <div className={styles.controls}>
           <div className={styles.search}>
-            <Input size="large" placeholder="Pesquisar..." allowClear prefix={<SearchOutlined style={{ color: "rgba(3, 138, 113, 0.6)" }} />} value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} />
+            <Input size="large" placeholder="Pesquisar..." allowClear prefix={<SearchOutlined style={{ color: "var(--cor-destaque)" }} />} value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} />
           </div>
           <div className={styles.filters}>
             <Select size="large" placeholder="Área" options={knowledgeAreas.map(area => ({ label: area.name, value: area.id }))} allowClear value={selectedArea ?? undefined} onChange={(value) => setSelectedArea(value ?? null)} />
@@ -113,7 +113,7 @@ export default function CatalogoCursos() {
                 <article className={styles.card}>
                   <div className={styles.thumbWrapper}>
                     <Image
-                      src={course.miniatura || fallbackImage}
+                      src={course.miniatura || brand.defaultCover}
                       alt={`Thumb do curso ${course.nome}`}
                       fill
                       sizes="(max-width: 768px) 50vw, 220px"

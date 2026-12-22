@@ -30,9 +30,13 @@ services:
       FRONTEND_BASE_URL: ${FRONTEND_PUBLIC_URL:-http://localhost:3000}
       UPLOADS_PATH: /mooc/uploads
       KEYS_PATH: /mooc/keys
+      BRAND_NAME: ${BRAND_NAME:-Grallia}
+      BRAND_DESCRIPTION: ${BRAND_DESCRIPTION:-Plataforma de cursos online gratuitos}
+      BRAND_IMAGES_PATH: /mooc/marca
     volumes:
       - uploads:/mooc/uploads
       - keys:/mooc/keys   # par de chaves RSA: perder este volume invalida a verificação dos certificados emitidos
+      - ./frontend/public/marca:/mooc/marca:ro
     ports:
       - "8080:8080"
 
@@ -41,6 +45,9 @@ services:
       context: ./frontend
       args:
         NEXT_PUBLIC_API_URL: ${SERVER_PUBLIC_URL:-http://localhost:8080}/mooc
+        NEXT_PUBLIC_BRAND_NAME: ${BRAND_NAME:-}
+        NEXT_PUBLIC_BRAND_DESCRIPTION: ${BRAND_DESCRIPTION:-}
+        NEXT_PUBLIC_SOURCE_URL: ${SOURCE_URL:-}
     depends_on:
       - backend
     ports:

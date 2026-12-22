@@ -8,7 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { getCourses, getKnowledgeAreas, Course, KnowledgeArea } from "@/services/courseService";
-import fallbackImage from "@/assets/thumbnail-padrao.png"; 
+import { brand } from "@/lib/brand"; 
 
 const { Title } = Typography;
 const { Search } = Input;
@@ -91,7 +91,7 @@ export default function CursosPage() {
                   cover={
                     <Image
                       alt={course.nome}
-                      src={course.miniatura || fallbackImage}
+                      src={course.miniatura || brand.defaultCover}
                       width={300}
                       height={170}
                       style={{ objectFit: "cover" }}

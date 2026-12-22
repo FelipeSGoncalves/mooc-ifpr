@@ -135,7 +135,7 @@ export default function EditarCursoPage() {
         
         <Form.Item name="visivel" label="Visibilidade" rules={[{ required: true }]}><Select size="large"><Option value={true}>Público</Option><Option value={false}>Privado</Option></Select></Form.Item>
         <Form.Item label="Thumbnail (Opcional)">
-          {currentThumbnailUrl && fileList.length === 0 && ( <div style={{ marginBottom: 16 }}><p>Imagem atual:</p><Image src={currentThumbnailUrl} alt="Thumbnail atual" width={150} height={90} style={{ objectFit: 'cover', borderRadius: 8 }} /></div>)}
+          {currentThumbnailUrl && fileList.length === 0 && ( <div style={{ marginBottom: 16 }}><p>Imagem atual:</p><Image src={currentThumbnailUrl} alt="Thumbnail atual" width={150} height={90} style={{ objectFit: 'cover', borderRadius: 'var(--raio-borda-medio)' }} /></div>)}
           <Dragger fileList={fileList} beforeUpload={(file) => { setFileList([file]); return false; }} onRemove={() => setFileList([])} maxCount={1}><p className="ant-upload-drag-icon"><UploadOutlined /></p><p className="ant-upload-text">Arraste uma nova imagem para substituir</p></Dragger>
         </Form.Item>
         <Form.Item><Space><Button type="primary" htmlType="submit" size="large" loading={loading}>Salvar Alterações</Button><Button size="large" onClick={() => router.back()}>Cancelar</Button></Space></Form.Item>

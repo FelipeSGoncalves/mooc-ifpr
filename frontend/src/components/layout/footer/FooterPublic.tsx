@@ -1,10 +1,10 @@
 "use client";
 
 import { Layout, Row, Col, Typography, Space } from "antd";
-import Image from "next/image";
 import Link from "next/link";
 import styles from "./FooterPublic.module.css";
-import logoIcon from "./../../../assets/logo_mooc.png";
+import BrandLogo from "@/components/brand/BrandLogo";
+import { brand } from "@/lib/brand";
 
 const { Paragraph, Title } = Typography;
 
@@ -15,10 +15,10 @@ export default function FooterPublic() {
         <Row gutter={[48, 40]} justify="space-between">
           <Col xs={24} lg={8}>
             <div className={styles.brandInfo}>
-              <Image src={logoIcon} alt="MOOC IFPR" width={150} height={150} />
+              <BrandLogo />
             </div>
-            <Paragraph className={styles.description} style={{color: '#b8b8b8ff', fontSize: '17px'}}>
-              Plataforma de Cursos Abertos, Online e Massivos do Instituto Federal do Paraná, Campus Foz do Iguaçu.
+            <Paragraph className={styles.description} style={{color: 'var(--cor-texto-claro-suave)', fontSize: '17px'}}>
+              {brand.description}
             </Paragraph>
           </Col>
           <Col xs={12} sm={8} lg={4}>
@@ -30,18 +30,16 @@ export default function FooterPublic() {
             </Space>
           </Col>
           <Col xs={12} sm={8} lg={6}>
-            <Title level={5} className={styles.footerTitle}>Contato</Title>
-            <Paragraph className={styles.description} style={{marginBottom: 16, color: '#b8b8b8ff'}}>
-              Av. Araucária, 780 - Vila A<br/>
-              Foz do Iguaçu - PR, 85860-000
-            </Paragraph>
-            <a href="https://foz.ifpr.edu.br/" target="_blank" rel="noopener noreferrer" className={styles.footerLink}>
-              Site do Campus
-            </a>
+            <Title level={5} className={styles.footerTitle}>Projeto</Title>
+            <div>
+              <a href={brand.sourceUrl} target="_blank" rel="noopener noreferrer" className={styles.footerLink}>
+                Código-fonte
+              </a>
+            </div>
           </Col>
         </Row>
         <div className={styles.copyright}>
-          © {new Date().getFullYear()} IFPR – Todos os direitos reservados.
+          © {new Date().getFullYear()} {brand.name} – Software livre sob a licença AGPL-3.0.
         </div>
       </div>
     </Layout.Footer>

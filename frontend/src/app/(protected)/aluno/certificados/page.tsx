@@ -19,7 +19,7 @@ import styles from "./CertificadosPage.module.css";
 import { getCoursesWithCertificateStatus, CompletedCourse } from "@/services/enrollmentService";
 import { generateCertificate } from "@/services/certificateService";
 import { ApiError } from "@/services/api";
-import fallbackImage from "@/assets/thumbnail-padrao.png";
+import { brand } from "@/lib/brand";
 
 const { Title } = Typography;
 const { Search } = Input;
@@ -106,7 +106,7 @@ export default function CertificadosPage() {
                 <Image
                   alt={course.nome}
                   // Atenção: Usando 'minuatura' conforme vem do backend (typo)
-                  src={course.minuatura || fallbackImage}
+                  src={course.minuatura || brand.defaultCover}
                   width={300}
                   height={170}
                   style={{ objectFit: "cover" }}

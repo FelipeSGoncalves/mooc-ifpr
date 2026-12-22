@@ -4,13 +4,17 @@ import tools.jackson.databind.JsonNode;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfReader;
 import com.itextpdf.kernel.pdf.PdfWriter;
+import com.itextpdf.kernel.pdf.canvas.parser.PdfTextExtractor;
 import ifpr.edu.br.mooc.entity.User;
 import ifpr.edu.br.mooc.entity.enums.UserRole;
+import ifpr.edu.br.mooc.service.PdfGeneratorService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.io.ByteArrayInputStream;
@@ -18,12 +22,17 @@ import java.io.ByteArrayOutputStream;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class CertificateFlowTest extends IntegrationTest {
+
+    @Autowired
+    private PdfGeneratorService pdfGeneratorService;
 
     private User admin;
     private User student;
@@ -110,6 +119,41 @@ class CertificateFlowTest extends IntegrationTest {
         String second = readInfo(generate(student).andReturn().getResponse().getContentAsByteArray(), "CertificateId");
 
         assertEquals(first, second);
+    }
+
+    @Test
+    void certificadoMostraAMarcaConfigurada() throws Exception {
+        completeLesson(student, enrollmentId, lessonId);
+        updateRequest("aprovado", null);
+
+        byte[] pdf = generate(student).andReturn().getResponse().getContentAsByteArray();
+
+        try (PdfDocument document = new PdfDocument(new PdfReader(new ByteArrayInputStream(pdf)))) {
+            String text = PdfTextExtractor.getTextFromPage(document.getFirstPage());
+            assertTrue(text.contains("GRALLIA - PLATAFORMA DE CURSOS ONLINE GRATUITOS"), text);
+            assertFalse(text.contains("IFPR"), text);
+            assertEquals("Grallia", document.getDocumentInfo().getAuthor());
+        }
+    }
+
+    @Test
+    void trocarAMarcaNaoInvalidaCertificadoJaEmitido() throws Exception {
+        completeLesson(student, enrollmentId, lessonId);
+        updateRequest("aprovado", null);
+
+        byte[] oldPdf;
+        Object currentName = ReflectionTestUtils.getField(pdfGeneratorService, "brandName");
+        ReflectionTestUtils.setField(pdfGeneratorService, "brandName", "Marca antiga");
+        try {
+            oldPdf = generate(student).andReturn().getResponse().getContentAsByteArray();
+        } finally {
+            ReflectionTestUtils.setField(pdfGeneratorService, "brandName", currentName);
+        }
+        byte[] newPdf = generate(student).andReturn().getResponse().getContentAsByteArray();
+
+        validatePdf(oldPdf).andExpect(jsonPath("$.isValid").value(true));
+        assertEquals(readInfo(oldPdf, "CertificateId"), readInfo(newPdf, "CertificateId"));
+        assertEquals(readInfo(oldPdf, "Signature"), readInfo(newPdf, "Signature"));
     }
 
     private ResultActions generate(User user) throws Exception {

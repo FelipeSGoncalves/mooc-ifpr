@@ -17,7 +17,7 @@ import styles from "./HomePage.module.css";
 
 import { getCourses, Course } from "@/services/courseService";
 import CourseCarousel from "@/components/CourseCarousel";
-import fallbackImage from "@/assets/thumbnail-padrao.png";
+import { brand } from "@/lib/brand";
 import heroImage from "@/assets/pessoasLogin.png"; 
 
 const { Title, Paragraph, Text } = Typography;
@@ -62,7 +62,7 @@ export default function HomePage() {
                 cover={
                   <Image
                     alt={course.nome}
-                    src={course.miniatura || fallbackImage}
+                    src={course.miniatura || brand.defaultCover}
                     width={300}
                     height={170}
                     style={{ objectFit: "cover" }}
@@ -91,17 +91,16 @@ export default function HomePage() {
           <Image src={heroImage} alt="Ilustração de pessoas estudando online" priority fill sizes="(max-width: 991px) 100vw, 50vw" />
         </div>
         <div className={styles.heroText}>
-          <Title level={2}>Bem-vindo ao MOOC IFPR 🎓</Title>
+          <Title level={2}>Boas-vindas à plataforma {brand.name} 🎓</Title>
           <Paragraph>
-            O MOOC IFPR - Campus Foz do Iguaçu é a plataforma oficial de
-            cursos online gratuitos do Instituto Federal do Paraná. Nosso
-            objetivo é ampliar o acesso ao conhecimento por meio de cursos
+            Aqui você encontra cursos online gratuitos para aprender no seu
+            ritmo. Nosso objetivo é ampliar o acesso ao conhecimento por meio de cursos
             abertos, acessíveis e certificados, garantindo qualidade e
             praticidade para todos os participantes.
           </Paragraph>
           <div className={styles.benefitsList}>
-            <Text><CheckCircleOutlined /> Cursos de extensão online e gratuitos</Text>
-            <Text><CheckCircleOutlined /> Emissão automática de certificados digitais validados pelo IFPR</Text>
+            <Text><CheckCircleOutlined /> Cursos online e gratuitos</Text>
+            <Text><CheckCircleOutlined /> Emissão automática de certificados digitais com verificação pública</Text>
             <Text><CheckCircleOutlined /> Acesso simples, rápido e seguro</Text>
           </div>
           <Link href="/catalogo">

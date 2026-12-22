@@ -1,7 +1,7 @@
 .container {
   width: 100%;
   padding: 32px;
-  border-radius: 12px;
+  border-radius: var(--raio-borda-medio);
   background-color: var(--cor-fundo-card);
   border: 1px solid var(--cor-borda);
   box-shadow: var(--sombra-padrao);

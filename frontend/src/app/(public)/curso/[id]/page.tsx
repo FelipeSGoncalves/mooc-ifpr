@@ -11,7 +11,7 @@ import Link from "next/link";
 import styles from "../../../(protected)/aluno/cursos/[id]/page.module.css"; 
 
 import { getCourseDetails, CourseDetails, LessonSummary } from "@/services/courseService";
-import fallbackImage from "@/assets/thumbnail-padrao.png";
+import { brand } from "@/lib/brand";
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -77,11 +77,11 @@ export default function PublicCoursePage() {
           {/* Coluna da Direita: Imagem e Botões de Ação */}
           <Col xs={24} lg={8}>
             <Image
-              src={course.miniatura || fallbackImage}
+              src={course.miniatura || brand.defaultCover}
               alt={`Miniatura do curso ${course.nome}`}
               width={350}
               height={200}
-              style={{ width: '100%', height: 'auto', objectFit: 'cover', borderRadius: '12px' }}
+              style={{ width: '100%', height: 'auto', objectFit: 'cover', borderRadius: 'var(--raio-borda-medio)' }}
               priority
             />
             <div className={styles.actionButtonContainer}>
@@ -110,7 +110,7 @@ export default function PublicCoursePage() {
             renderItem={(aula: LessonSummary) => (
               <List.Item
                 // Ícone de cadeado para indicar que precisa de login
-                extra={<LockOutlined style={{ color: 'rgba(0, 0, 0, 0.45)' }} />}
+                extra={<LockOutlined style={{ color: 'var(--cor-texto-suave)' }} />}
               >
                 <List.Item.Meta
                   title={<Text disabled>{aula.ordemAula}. {aula.titulo}</Text>}

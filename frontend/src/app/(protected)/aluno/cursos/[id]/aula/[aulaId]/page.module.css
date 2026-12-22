@@ -15,8 +15,8 @@
 .playerWrapper {
   position: relative;
   padding-top: 56.25%; /* Proporção 16:9 */
-  background: #000; /* Fundo preto para debug, confirma que o espaço do player existe */
-  border-radius: 8px;
+  background: var(--cor-fundo-video);
+  border-radius: var(--raio-borda-medio);
   overflow: hidden;
 }
 
@@ -37,14 +37,14 @@
 
 .lessonDescription {
   margin-top: 8px;
-  color: #595959;
+  color: var(--cor-texto-secundario);
 }
 
 .playlistSidebar {
   flex: 1; /* Ocupa 1/4 do espaço */
-  background: #f9f9f9;
+  background: var(--cor-fundo-suave);
   padding: 16px;
-  border-radius: 8px;
+  border-radius: var(--raio-borda-medio);
   max-height: 70vh;
   overflow-y: auto;
 }
@@ -59,14 +59,14 @@
 }
 
 .checkIcon {
-  color: #52c41a;
+  color: var(--cor-sucesso);
   margin-left: 8px;
 }
 
 .activeLesson {
-  background-color: #e6f7ff;
+  background-color: var(--cor-destaque-suave);
   font-weight: bold;
-  border-color: #91d5ff !important;
+  border-color: var(--cor-destaque-clara) !important;
 }
 
 .navigationButtons {

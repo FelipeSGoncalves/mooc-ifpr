@@ -25,7 +25,7 @@ const VideoPlayer = dynamic(() => Promise.resolve(Player), {
       position: 'absolute', 
       top: 0, 
       left: 0, 
-      backgroundColor: '#000'
+      backgroundColor: 'var(--cor-fundo-video)'
     }}>
       <Spin size="large" />
     </div>

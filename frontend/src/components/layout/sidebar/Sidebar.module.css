@@ -50,7 +50,7 @@
 .active {
   background-color: var(--cor-primaria-clara);
   font-weight: 500;
-  border-left: 4px solid var(--cor-destaque);
+  border-left: 4px solid var(--cor-destaque-clara);
 }
 
 .icon {
@@ -97,8 +97,8 @@
   padding: 0;
 }
 
-.sidebar.collapsed .logoContainer img {
-  opacity: 0; /* Esconde o logo para evitar que ele seja cortado */
+.sidebar.collapsed .logoContainer img + span {
+  display: none; /* Recolhida, a barra mostra só o símbolo */
 }
 
 .sidebar.collapsed .navText {

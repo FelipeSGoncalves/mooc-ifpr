@@ -72,3 +72,9 @@ Instruções separadas em [`backend/README.md`](backend/README.md) e [`frontend/
 **Orientadores:** Prof. Felippe Alex Scheidt e Profª. Juliana Hoffmann Quinonez Benacchio
 
 Este repositório une os antigos [`MathLaurentino/mooc-backend`](https://github.com/MathLaurentino/mooc-backend) e [`FelipeSGoncalves/mooc-frontend`](https://github.com/FelipeSGoncalves/mooc-frontend), mantendo o histórico de commits dos dois.
+
+## Licença
+
+Copyright (C) 2025 Artur Henrique Bernardo, Felipe da Silva Gonçalves e Matheus Laurentino Alves Barbosa Vieira
+
+Distribuído sob a [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). Você pode usar, modificar e distribuir o sistema. Se distribuir uma versão modificada ou oferecê-la pela rede, precisa disponibilizar o código dela sob a mesma licença.

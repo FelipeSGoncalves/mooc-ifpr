@@ -20,7 +20,7 @@ import { CSS } from '@dnd-kit/utilities';
 // IMPORT ATUALIZADO: Adicionado patchCourseVisibility
 import { getCourseDetails, CourseDetails, LessonSummary, patchCourseVisibility } from "@/services/courseService";
 import { apiRequest } from "@/services/api";
-import fallbackImage from "@/assets/thumbnail-padrao.png";
+import { brand } from "@/lib/brand";
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -183,7 +183,7 @@ export default function ApresentacaoCursoPage() {
 
         <Col xs={24} lg={8}>
           <Image
-            src={course.miniatura || fallbackImage}
+            src={course.miniatura || brand.defaultCover}
             alt={`Thumbnail do curso ${course.nome}`}
             width={350}
             height={200}

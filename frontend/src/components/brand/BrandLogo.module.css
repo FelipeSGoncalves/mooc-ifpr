@@ -1,0 +1,17 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+}
+
+.logo img {
+  flex-shrink: 0;
+}
+
+.name {
+  color: #fff;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+}

@@ -18,7 +18,10 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
@@ -33,8 +36,19 @@ public class PdfGeneratorService {
     @Value("${frontend.base-url:http://localhost:8080}")
     private String baseUrl;
 
+    @Value("${brand.name}")
+    private String brandName;
+
+    @Value("${brand.description}")
+    private String brandDescription;
+
+    @Value("${brand.images-path}")
+    private String brandImagesPath;
+
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DeviceRgb TEXT_COLOR = new DeviceRgb(64, 64, 64); // Cinza escuro
+    private static final float PAGE_WIDTH = 842.25f;
+    private static final float SYMBOL_SIZE = 46;
 
 
     /**
@@ -67,9 +81,10 @@ public class PdfGeneratorService {
             // Arial = Helvetica
             PdfFont arialFont = PdfFontFactory.createFont(StandardFonts.HELVETICA);
 
+            addSymbol(document);
+
             // ===== SUBTÍTULO =====
-            // "MOOC IFPR - Plataforma de Cursos Massivos Online do IFPR Campus Foz do Iguaçu"
-            Paragraph subtitle = new Paragraph("MOOC IFPR - PLATAFORMA DE CURSOS MASSIVOS ONLINE DO IFPR CAMPUS FOZ DO IGUAÇU")
+            Paragraph subtitle = new Paragraph((brandName + " - " + brandDescription).toUpperCase())
                     .setFont(crimsonFont)
                     .setFontSize(11)
                     .setFontColor(TEXT_COLOR)
@@ -90,7 +105,7 @@ public class PdfGeneratorService {
             // Construir o texto com os dados do certificado
             String mainText = String.format(
                     "%s, CPF %s CONCLUIU O CURSO %s, " +
-                            "OFERTADO PELO CAMPOS DE %s, COM " +
+                            "OFERTADO PELO CAMPUS DE %s, COM " +
                             "CARGA HORÁRIA DE %s HORAS NA DATA DE %s.",
                     certificate.getStudentName().toUpperCase(),
                     formatCpf(certificate.getStudentCpf()),
@@ -147,14 +162,28 @@ public class PdfGeneratorService {
     }
 
     /**
+     * Desenha o símbolo da marca acima do título. Sem o arquivo, o certificado sai só com o nome.
+     */
+    private void addSymbol(Document document) throws IOException {
+        Path symbolPath = Path.of(brandImagesPath, "simbolo.png");
+        if (!Files.isReadable(symbolPath)) {
+            log.warn("Brand symbol not found at {}, generating certificate without it", symbolPath.toAbsolutePath());
+            return;
+        }
+        document.add(new Image(ImageDataFactory.create(Files.readAllBytes(symbolPath)))
+                .scaleToFit(SYMBOL_SIZE, SYMBOL_SIZE)
+                .setFixedPosition((PAGE_WIDTH - SYMBOL_SIZE) / 2, 480));
+    }
+
+    /**
      * Adiciona metadados criptográficos ao PDF
      */
     private void addMetadata(PdfDocument pdfDoc, Certificate certificate) {
         PdfDocumentInfo info = pdfDoc.getDocumentInfo();
         info.setTitle("Certificado - " + certificate.getCourseName());
-        info.setAuthor("MOOC IFPR");
+        info.setAuthor(brandName);
         info.setSubject("Certificado de Conclusão");
-        info.setCreator("MOOC IFPR Platform");
+        info.setCreator(brandName);
 
         // Adicionar dados de verificação como metadados customizados
         // A chave pública NÃO é mais incluída aqui

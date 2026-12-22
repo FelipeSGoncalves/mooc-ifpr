@@ -1,4 +1,4 @@
-<h1>Este repositório faz parte do projeto integrador MOOC IFPR</h1>
+<h1>Este repositório contém o frontend da plataforma Grallia</h1>
 
 <b>Autores</b><br>
 <i> 

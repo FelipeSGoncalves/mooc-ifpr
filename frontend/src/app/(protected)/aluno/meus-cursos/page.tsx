@@ -21,7 +21,7 @@ import styles from "./MeusCursosPage.module.css";
 
 import { getKnowledgeAreas, KnowledgeArea } from "@/services/courseService";
 import { getMyCourses } from "@/services/enrollmentService";
-import fallbackImage from "@/assets/thumbnail-padrao.png";
+import { brand } from "@/lib/brand";
 
 const { Title } = Typography;
 const { Search } = Input;
@@ -170,7 +170,7 @@ export default function MeusCursosPage() {
                   cover={
                     <Image
                       alt={course.nome}
-                      src={course.miniatura || fallbackImage}
+                      src={course.miniatura || brand.defaultCover}
                       width={300}
                       height={170}
                       style={{ objectFit: "cover" }}

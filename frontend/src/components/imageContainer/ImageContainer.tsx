@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { brand } from "@/lib/brand";
 import pessoasLogin from "@/assets/pessoasLogin.png";
 
 import styles from "./ImageContainer.module.css";
@@ -13,8 +14,7 @@ export default function ImageContainer() {
       </div>
 
       <div className={styles.brandGroup}>
-        <span className={styles.brandPrimary}>MOOC</span>
-        <span className={styles.brandSecondary}>IFPR</span>
+        <span className={styles.brandPrimary}>{brand.name}</span>
       </div>
 
       <p className={styles.description}>

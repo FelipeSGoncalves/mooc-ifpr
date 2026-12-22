@@ -19,7 +19,7 @@ O certificado precisa provar duas coisas: que foi emitido pela plataforma (**aut
 4. Calcula o **SHA-256** dessa string (resultado em Base64).
 5. **Assina** o hash com a chave privada (`SHA256withRSA`).
 6. Grava os dados, o hash e a assinatura na tabela `certificado`, com um código único (UUID).
-7. Gera o PDF (`PdfGeneratorService`, iText) sobre o modelo `certificado-template.pdf`.
+7. Gera o PDF (`PdfGeneratorService`, iText) sobre o modelo `certificado-template.pdf`, com o nome e o símbolo da [marca configurada](marca.md).
 
 ## O que vai no PDF
 

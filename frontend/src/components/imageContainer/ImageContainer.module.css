@@ -42,10 +42,6 @@
   color: var(--cor-texto-claro);
 }
 
-.brandSecondary {
-  color: #8ef0d3;
-}
-
 .description {
   margin: 0;
   font-size: 16px;

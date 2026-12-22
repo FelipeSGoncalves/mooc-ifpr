@@ -1,8 +1,8 @@
-# MOOC IFPR
+# Grallia
 
-Plataforma web de cursos online abertos e gratuitos (MOOC) do Instituto Federal do Paraná – Campus Foz do Iguaçu, com emissão de **certificados digitais assinados com RSA** e verificação pública de autenticidade.
+Plataforma web de cursos online abertos e gratuitos (MOOC), com emissão de **certificados digitais assinados com RSA** e verificação pública de autenticidade.
 
-Projeto Integrador do curso de Tecnologia em Análise e Desenvolvimento de Sistemas (IFPR Foz do Iguaçu, 2025).
+O nome vem da gralha-azul, ave símbolo do Paraná. O projeto nasceu como MOOC IFPR, Projeto Integrador do curso de Tecnologia em Análise e Desenvolvimento de Sistemas (IFPR Foz do Iguaçu, 2025).
 
 ## Funcionalidades
 
@@ -54,13 +54,14 @@ O login usa um cookie `httpOnly`, então abra o site pelo mesmo endereço defini
 
 ### Sem Docker
 
-Instruções separadas em [`backend/README.md`](backend/README.md) e [`frontend/README.md`](frontend/README.md). As configurações do backend são lidas de variáveis de ambiente (`DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `SERVER_BASE_URL`, `FRONTEND_BASE_URL`, `UPLOADS_PATH`, `KEYS_PATH`, `ADMIN_INITIAL_PASSWORD`, `SEED_TEST_STUDENT`, `COOKIE_DOMAIN`, `FORWARD_HEADERS_STRATEGY`). No frontend, use `NEXT_PUBLIC_API_URL` no arquivo `.env`.
+Instruções separadas em [`backend/README.md`](backend/README.md) e [`frontend/README.md`](frontend/README.md). As configurações do backend são lidas de variáveis de ambiente (`DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `SERVER_BASE_URL`, `FRONTEND_BASE_URL`, `UPLOADS_PATH`, `KEYS_PATH`, `ADMIN_INITIAL_PASSWORD`, `SEED_TEST_STUDENT`, `COOKIE_DOMAIN`, `FORWARD_HEADERS_STRATEGY`, `BRAND_NAME`, `BRAND_DESCRIPTION`, `BRAND_IMAGES_PATH`). No frontend, use `NEXT_PUBLIC_API_URL` no arquivo `.env`.
 
 ## Documentação
 
 - [Requisitos e regras de negócio](docs/requisitos.md)
 - [Banco de dados](docs/banco-de-dados.md)
 - [Certificados digitais: geração e verificação](docs/certificados.md)
+- [Marca: como trocar nome e logo](docs/marca.md)
 - [Revisão dos orientadores: pontos e status](docs/revisao-orientadores.md)
 
 ## Autores

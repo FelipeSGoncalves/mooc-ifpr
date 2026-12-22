@@ -1,6 +1,6 @@
-# MOOC IFPR - Plataforma de Cursos Online
+# Grallia - Plataforma de Cursos Online
 
-Sistema de gerenciamento de cursos online massivos (MOOC) desenvolvido para o IFPR Campus Foz do Iguaçu. A plataforma permite que administradores criem e gerenciem cursos, enquanto alunos podem se inscrever, acompanhar seu progresso e solicitar certificados de conclusão.
+Sistema de gerenciamento de cursos online massivos (MOOC). A plataforma permite que administradores criem e gerenciem cursos, enquanto alunos podem se inscrever, acompanhar seu progresso e solicitar certificados de conclusão.
 
 ## 🚀 Tecnologias
 

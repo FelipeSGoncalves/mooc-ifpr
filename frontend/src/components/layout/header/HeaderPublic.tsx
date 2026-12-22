@@ -2,12 +2,11 @@
 
 import { Button, Drawer, Layout } from "antd";
 import { MenuOutlined } from "@ant-design/icons";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import styles from "./HeaderPublic.module.css";
-import logoIcon from "./../../../assets/logo_mooc.png";
+import BrandLogo from "@/components/brand/BrandLogo";
 
 export default function HeaderPublic() {
   const pathname = usePathname();
@@ -24,7 +23,7 @@ export default function HeaderPublic() {
     <Layout.Header className={styles.header}>
       <div className={styles.container}>
         <Link href="/" aria-label="Página inicial" className={styles.logoWrapper}>
-          <Image src={logoIcon} alt="MOOC IFPR" width={130} height={130} priority />
+          <BrandLogo priority />
         </Link>
 
         <nav className={styles.desktopNav}>

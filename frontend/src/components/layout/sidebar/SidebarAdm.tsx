@@ -12,7 +12,7 @@ import dashboardIcon from "@/assets/dashboard_adm.png";
 import solicitacoesIcon from "@/assets/solicitacoes_adm.png";
 import userIcon from "@/assets/icon_perfil.png";
 import botaoSair from "@/assets/botao-sair.png";
-import logoImage from "@/assets/logo_mooc.png";
+import BrandLogo from "@/components/brand/BrandLogo";
 
 import styles from "./Sidebar.module.css";
 import { logout } from '@/services/authService'; 
@@ -43,13 +43,7 @@ const SidebarProtected: FC<SidebarProps> = ({ collapsed, setCollapsed }) => {
     <aside className={`${styles.sidebar} ${collapsed ? styles.collapsed : ""}`}>
       <div>
         <div className={styles.logoContainer}>
-          <Image
-            src={logoImage}
-            alt="MOOC IFPR Logo"
-            width={150}
-            height={150}
-            priority
-          />
+          <BrandLogo priority />
         </div>
 
         <nav className={styles.nav}>

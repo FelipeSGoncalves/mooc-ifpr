@@ -1,6 +1,6 @@
 import type { ThemeConfig } from "antd";
 
-export const themeIFPR: ThemeConfig = {
+export const theme: ThemeConfig = {
   token: {
     colorPrimary: "#038A71",
     colorText: "#001205",

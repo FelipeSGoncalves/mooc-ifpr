@@ -9,7 +9,7 @@ import styles from "./page.module.css";
 
 import { getCourses, getKnowledgeAreas, Course, KnowledgeArea } from "@/services/courseService";
 import { useAuth } from "@/hooks/useAuth";
-import fallbackImage from "@/assets/thumbnail-padrao.png";
+import { brand } from "@/lib/brand";
 
 const CourseCardLink = ({ course, children }: { course: Course, children: React.ReactNode }) => {
   const { user } = useAuth();
@@ -78,7 +78,7 @@ export default function CatalogoCursos() {
         <header className={styles.header}>
           <h1 className={styles.title}>Catálogo de Cursos</h1>
           <p className={styles.subtitle}>
-            Explore os cursos disponíveis no MOOC IFPR.
+            Explore os cursos disponíveis na plataforma {brand.name}.
           </p>
         </header>
         <div className={styles.controls}>
@@ -113,7 +113,7 @@ export default function CatalogoCursos() {
                 <article className={styles.card}>
                   <div className={styles.thumbWrapper}>
                     <Image
-                      src={course.miniatura || fallbackImage}
+                      src={course.miniatura || brand.defaultCover}
                       alt={`Thumb do curso ${course.nome}`}
                       fill
                       sizes="(max-width: 768px) 50vw, 220px"

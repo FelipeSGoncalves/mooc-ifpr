@@ -11,7 +11,7 @@ import Link from "next/link";
 import styles from "../../../(protected)/aluno/cursos/[id]/page.module.css"; 
 
 import { getCourseDetails, CourseDetails, LessonSummary } from "@/services/courseService";
-import fallbackImage from "@/assets/thumbnail-padrao.png";
+import { brand } from "@/lib/brand";
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -77,7 +77,7 @@ export default function PublicCoursePage() {
           {/* Coluna da Direita: Imagem e Botões de Ação */}
           <Col xs={24} lg={8}>
             <Image
-              src={course.miniatura || fallbackImage}
+              src={course.miniatura || brand.defaultCover}
               alt={`Miniatura do curso ${course.nome}`}
               width={350}
               height={200}

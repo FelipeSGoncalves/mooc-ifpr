@@ -46,13 +46,15 @@ docker compose up --build
 - Frontend: http://localhost:3000
 - API: http://localhost:8080/mooc
 
-Na primeira execução, o Flyway cria as tabelas e é criado o administrador `admin@mooc.ifpr.edu.br`, com a senha definida em `ADMIN_INITIAL_PASSWORD`. Também é criado um aluno de teste (`estudante@mooc.ifpr.edu.br`, senha `senha`): remova-o em produção.
+Na primeira execução, o Flyway cria as tabelas e é criado o administrador `admin@mooc.ifpr.edu.br`, com a senha definida em `ADMIN_INITIAL_PASSWORD`. Para criar também um aluno de teste em desenvolvimento (`estudante@mooc.ifpr.edu.br`, senha `senha`), use `SEED_TEST_STUDENT=true`. Com a opção desligada, um aluno de teste que ainda tenha essa senha é desativado ao iniciar.
+
+O login usa um cookie `httpOnly`, então abra o site pelo mesmo endereço definido em `FRONTEND_PUBLIC_URL`, com o frontend e a API no mesmo IP ou domínio (em subdomínios diferentes, defina `COOKIE_DOMAIN`). São aceitas até 10 tentativas de login por conta e 100 por IP a cada 15 minutos.
 
 > O volume `keys` guarda o par de chaves RSA. Se ele for apagado, novas chaves são geradas e os certificados já emitidos deixam de ser validados pelo PDF. Faça backup dele.
 
 ### Sem Docker
 
-Instruções separadas em [`backend/README.md`](backend/README.md) e [`frontend/README.md`](frontend/README.md). As configurações do backend são lidas de variáveis de ambiente (`DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `SERVER_BASE_URL`, `FRONTEND_BASE_URL`, `UPLOADS_PATH`, `KEYS_PATH`, `ADMIN_INITIAL_PASSWORD`). No frontend, use `NEXT_PUBLIC_API_URL` no arquivo `.env`.
+Instruções separadas em [`backend/README.md`](backend/README.md) e [`frontend/README.md`](frontend/README.md). As configurações do backend são lidas de variáveis de ambiente (`DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `SERVER_BASE_URL`, `FRONTEND_BASE_URL`, `UPLOADS_PATH`, `KEYS_PATH`, `ADMIN_INITIAL_PASSWORD`, `SEED_TEST_STUDENT`, `COOKIE_DOMAIN`, `FORWARD_HEADERS_STRATEGY`). No frontend, use `NEXT_PUBLIC_API_URL` no arquivo `.env`.
 
 ## Documentação
 

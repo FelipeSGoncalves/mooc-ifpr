@@ -30,12 +30,21 @@ public record CertificateValidationResponseDto(
                 true,
                 "Certificado válido e autêntico",
                 studentName,
-                studentCpf,
+                maskCpf(studentCpf),
                 courseName,
                 workload,
                 campusName,
                 completionDate
         );
+    }
+
+    // A verificação é pública: mostra só o suficiente para conferir com o documento
+    private static String maskCpf(String cpf) {
+        String digits = cpf == null ? "" : cpf.replaceAll("\\D", "");
+        if (digits.length() != 11) {
+            return "***.***.***-**";
+        }
+        return "***.%s.%s-**".formatted(digits.substring(3, 6), digits.substring(6, 9));
     }
 
     // Construtor para certificado inválido

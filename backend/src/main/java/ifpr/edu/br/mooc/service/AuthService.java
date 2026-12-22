@@ -9,6 +9,7 @@ import ifpr.edu.br.mooc.exceptions.user.UserNotActiveException;
 import ifpr.edu.br.mooc.mapper.UserMapper;
 import ifpr.edu.br.mooc.repository.UserRepository;
 import ifpr.edu.br.mooc.security.JwtUtils;
+import ifpr.edu.br.mooc.security.LoginAttemptService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,10 +25,13 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtils jwtUtils;
     private final UserMapper userMapper;
+    private final LoginAttemptService loginAttemptService;
 
     @Transactional(readOnly = true)
-    public LoginResponse authenticate(LoginRequest request) {
+    public LoginResponse authenticate(LoginRequest request, String clientIp) {
         log.info("Authenticating user with email: {}", request.email());
+
+        loginAttemptService.registerAttempt(request.email(), clientIp);
 
         // Find user by email (only during login)
         User user = userRepository.findByEmail(request.email())
@@ -41,6 +45,8 @@ public class AuthService {
             log.warn("Authentication failed: Invalid password for email: {}", request.email());
             throw new InvalidCredentialsException();
         }
+
+        loginAttemptService.registerSuccess(request.email(), clientIp);
 
         // Check if user is active
         if (!user.getActive()) {

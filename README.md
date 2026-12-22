@@ -7,6 +7,7 @@ O nome vem da gralha-azul, ave símbolo do Paraná. O projeto nasceu como MOOC I
 ## Funcionalidades
 
 - Cadastro e login de alunos (validação de CPF, senha com BCrypt, autenticação JWT)
+- Recuperação de senha por e-mail (Gmail com senha de app ou outro servidor SMTP)
 - Catálogo público de cursos com busca e filtros por área, campus e carga horária
 - Player de aulas (vídeos do YouTube) com progresso salvo automaticamente: a aula conta como concluída ao assistir 80% do vídeo
 - Conclusão automática do curso e solicitação de certificado
@@ -54,7 +55,7 @@ O login usa um cookie `httpOnly`, então abra o site pelo mesmo endereço defini
 
 ### Sem Docker
 
-Instruções separadas em [`backend/README.md`](backend/README.md) e [`frontend/README.md`](frontend/README.md). As configurações do backend são lidas de variáveis de ambiente (`DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `SERVER_BASE_URL`, `FRONTEND_BASE_URL`, `UPLOADS_PATH`, `KEYS_PATH`, `ADMIN_INITIAL_EMAIL`, `ADMIN_INITIAL_PASSWORD`, `SEED_TEST_STUDENT`, `COOKIE_DOMAIN`, `FORWARD_HEADERS_STRATEGY`, `BRAND_NAME`, `BRAND_DESCRIPTION`, `BRAND_IMAGES_PATH`). No frontend, use `NEXT_PUBLIC_API_URL` no arquivo `.env`.
+Instruções separadas em [`backend/README.md`](backend/README.md) e [`frontend/README.md`](frontend/README.md). As configurações do backend são lidas de variáveis de ambiente (`DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `SERVER_BASE_URL`, `FRONTEND_BASE_URL`, `UPLOADS_PATH`, `KEYS_PATH`, `ADMIN_INITIAL_EMAIL`, `ADMIN_INITIAL_PASSWORD`, `SEED_TEST_STUDENT`, `COOKIE_DOMAIN`, `FORWARD_HEADERS_STRATEGY`, `BRAND_NAME`, `BRAND_DESCRIPTION`, `BRAND_IMAGES_PATH`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_SSL`, `MAIL_FROM`). No frontend, use `NEXT_PUBLIC_API_URL` no arquivo `.env`.
 
 ## Documentação
 
@@ -62,6 +63,7 @@ Instruções separadas em [`backend/README.md`](backend/README.md) e [`frontend/
 - [Banco de dados](docs/banco-de-dados.md)
 - [Certificados digitais: geração e verificação](docs/certificados.md)
 - [Marca: como trocar nome e logo](docs/marca.md)
+- [Envio de e-mails: Gmail e outros provedores](docs/email.md)
 - [Revisão dos orientadores: pontos e status](docs/revisao-orientadores.md)
 
 ## Autores

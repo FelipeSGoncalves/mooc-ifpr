@@ -40,9 +40,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (SecurityContextHolder.getContext().getAuthentication() == null) {
             extractToken(request)
                     .filter(jwtUtils::isTokenValid)
-                    .map(jwtUtils::extractUserId)
-                    .flatMap(userRepository::findById)
-                    .filter(User::getActive)
+                    .flatMap(this::findUser)
                     .ifPresent(user -> authenticate(user, request));
         }
 
@@ -55,6 +53,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return Optional.of(authHeader.substring(BEARER_PREFIX.length()));
         }
         return authCookieService.read(request);
+    }
+
+    private Optional<User> findUser(String token) {
+        return userRepository.findById(jwtUtils.extractUserId(token))
+                .filter(User::getActive)
+                .filter(user -> user.acceptsSessionFrom(jwtUtils.extractIssuedAt(token)));
     }
 
     /**

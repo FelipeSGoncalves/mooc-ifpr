@@ -6,8 +6,10 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,6 +43,9 @@ public class User {
     @Column(name = "senha", nullable = false)
     private String password;
 
+    @Column(name = "senha_alterada_em")
+    private Instant passwordChangedAt;
+
     @Column(name = "ativo", nullable = false)
     @Builder.Default
     private Boolean active = true;
@@ -60,4 +65,19 @@ public class User {
     @Column(name = "atualizado_em", nullable = false)
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+
+    /**
+     * Troca a senha e encerra as sessões abertas até agora.
+     */
+    public void changePassword(String encodedPassword) {
+        this.password = encodedPassword;
+        this.passwordChangedAt = Instant.now();
+    }
+
+    /**
+     * O token guarda a hora em segundos, então a comparação também ignora as frações.
+     */
+    public boolean acceptsSessionFrom(Instant issuedAt) {
+        return passwordChangedAt == null || !issuedAt.isBefore(passwordChangedAt.truncatedTo(ChronoUnit.SECONDS));
+    }
 }

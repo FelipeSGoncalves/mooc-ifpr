@@ -18,7 +18,7 @@ Projeto Integrador do curso de Tecnologia em Análise e Desenvolvimento de Siste
 
 | Camada | Tecnologias |
 |---|---|
-| Backend | Java 21, Spring Boot 3.5, Spring Security, JWT, Flyway, iText |
+| Backend | Java 21, Spring Boot 4.1, Spring Security, JWT, Flyway, iText |
 | Banco | PostgreSQL |
 | Frontend | Next.js 15, React 19, TypeScript, Tailwind CSS, Ant Design |
 | Criptografia | SHA-256, RSA 2048 bits (`SHA256withRSA`), BCrypt |

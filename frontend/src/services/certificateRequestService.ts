@@ -27,7 +27,7 @@ export interface CertificateRequest {
     id: number;
     name: string;
     workload: number;
-    campusName: string;
+    campusName: string | null;
   };
 }
 

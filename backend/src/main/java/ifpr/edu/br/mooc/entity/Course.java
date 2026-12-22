@@ -37,7 +37,7 @@ public class Course {
     @JoinColumn(name = "area_conhecimento_id", insertable = false, updatable = false)
     private KnowledgeArea knowledgeArea;
 
-    @Column(name = "campus_id", nullable = false)
+    @Column(name = "campus_id")
     private Long campusId;
 
     @ManyToOne(fetch = FetchType.LAZY)

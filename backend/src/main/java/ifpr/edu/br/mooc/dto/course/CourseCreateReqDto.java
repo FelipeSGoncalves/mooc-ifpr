@@ -14,7 +14,6 @@ public record CourseCreateReqDto(
         @NotNull(message = "{course.knowledgeAreaId.notnull}")
         Long areaConhecimentoId,
 
-        @NotNull(message = "{course.campusId.notnull}")
         Long campusId,
 
         @NotBlank(message = "{course.professorName.notblank}")

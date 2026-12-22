@@ -11,18 +11,25 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class DataSeeder implements CommandLineRunner {
 
-    private static final String TEST_STUDENT_EMAIL = "estudante@mooc.ifpr.edu.br";
+    private static final String TEST_STUDENT_EMAIL = "estudante@grallia.local";
+    // E-mail usado até a troca da marca. Instalações antigas ainda podem ter este aluno
+    private static final String OLD_TEST_STUDENT_EMAIL = "estudante@mooc.ifpr.edu.br";
     private static final String TEST_STUDENT_PASSWORD = "senha";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+
+    @Value("${admin.initial-email:admin@grallia.local}")
+    private String adminInitialEmail;
 
     @Value("${admin.initial-password:senha}")
     private String adminInitialPassword;
@@ -52,7 +59,7 @@ public class DataSeeder implements CommandLineRunner {
                 .fullName("Administrador do Sistema")
                 .cpf("00000000000")
                 .birthDate(LocalDate.of(1990, 1, 1))
-                .email("admin@mooc.ifpr.edu.br")
+                .email(adminInitialEmail)
                 .password(passwordEncoder.encode(adminInitialPassword))
                 .active(true)
                 .userRole(UserRole.ADMIN)
@@ -60,20 +67,24 @@ public class DataSeeder implements CommandLineRunner {
 
         userRepository.save(adminUser);
 
-        log.info("Admin user created: admin@mooc.ifpr.edu.br");
+        log.info("Admin user created: {}", adminInitialEmail);
     }
 
     private void seedStudentUser() {
-        Optional<User> existing = userRepository.findByEmail(TEST_STUDENT_EMAIL);
+        List<User> existing = Stream.of(TEST_STUDENT_EMAIL, OLD_TEST_STUDENT_EMAIL)
+                .map(userRepository::findByEmail)
+                .flatMap(Optional::stream)
+                .toList();
 
         if (!seedTestStudent) {
-            existing.filter(User::getActive)
+            existing.stream()
+                    .filter(User::getActive)
                     .filter(student -> passwordEncoder.matches(TEST_STUDENT_PASSWORD, student.getPassword()))
-                    .ifPresent(this::deactivateTestStudent);
+                    .forEach(this::deactivateTestStudent);
             return;
         }
 
-        if (existing.isPresent()) {
+        if (!existing.isEmpty()) {
             log.info("Test student already exists, skipping seed");
             return;
         }
@@ -99,6 +110,6 @@ public class DataSeeder implements CommandLineRunner {
     private void deactivateTestStudent(User student) {
         student.setActive(false);
         userRepository.save(student);
-        log.warn("Test student {} still had the default password and was deactivated", TEST_STUDENT_EMAIL);
+        log.warn("Test student {} still had the default password and was deactivated", student.getEmail());
     }
 }

@@ -90,7 +90,7 @@ export interface LessonSummary {
 }
 
 export interface CourseDetails {
-  campus: { id: number; nome: string };
+  campus: { id: number; nome: string } | null;
   id: number;
   nome: string;
   descricao: string;
@@ -120,7 +120,7 @@ export interface CourseUpdatePayload {
   cargaHoraria: number;
   nomeProfessor: string;
   areaConhecimentoId: number;
-  campusId: number;
+  campusId?: number;
   visivel?: boolean;
 }
 

@@ -39,7 +39,7 @@ O esquema é criado e versionado pelo Flyway (`backend/src/main/resources/db/mig
 | nome | VARCHAR(100) | NOT NULL | Nome |
 | descricao | TEXT | NOT NULL | O que é ensinado |
 | area_conhecimento_id | BIGINT | FK → area_conhecimento | Área |
-| campus_id | BIGINT | FK → campus | Campus de origem |
+| campus_id | BIGINT | FK → campus, NULL | Campus de origem (opcional desde a V9) |
 | nome_professor | VARCHAR(100) | NOT NULL | Professor |
 | miniatura | VARCHAR(255) | | Caminho da imagem de capa (opcional desde a V3) |
 | carga_horaria | INTEGER | NOT NULL | Horas |
@@ -109,7 +109,8 @@ Se a aula não tem `duracao_segundos`, o servidor usa a duração informada pelo
 |---|---|---|---|
 | id | VARCHAR(36) | PK | Código único do certificado (usado no QR Code) |
 | inscricao_id | BIGINT | FK → inscricao | Aluno e curso |
-| nome_aluno, cpf_aluno, nome_curso, carga_horaria, nome_campus, data_conclusao | | NOT NULL | Dados no momento da emissão |
+| nome_aluno, cpf_aluno, nome_curso, carga_horaria, data_conclusao | | NOT NULL | Dados no momento da emissão |
+| nome_campus | VARCHAR(255) | NULL | Campus no momento da emissão. Nulo se o curso não tinha campus |
 | hash_documento | VARCHAR(500) | NOT NULL | SHA-256 da string canônica |
 | assinatura_digital | VARCHAR(500) | NOT NULL | Assinatura RSA do hash |
 | criado_em | TIMESTAMP | DEFAULT now | Data de emissão |
@@ -121,4 +122,4 @@ Se a aula não tem `duracao_segundos`, o servidor usa a duração informada pelo
 | aprovacao_automatica | BOOLEAN | NOT NULL, DEFAULT FALSE | Aprova as solicitações sem passar pelo administrador |
 | ativada_em / desativada_em | TIMESTAMP | NULL | Última mudança |
 
-As colunas acima já consideram as migrations V1 a V8. A chave pública saiu da tabela na V7 e fica só no servidor. Na dúvida, prevalece o SQL.
+As colunas acima já consideram as migrations V1 a V9. A chave pública saiu da tabela na V7 e fica só no servidor. Na dúvida, prevalece o SQL.

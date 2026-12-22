@@ -49,7 +49,7 @@ public class CourseService {
         if (!knowledgeAreaRepository.existsByIdAndVisibleTrue(dto.areaConhecimentoId()))
             throw new NotFoundException("Área de conhecimento não encontrada.");
 
-        if (!campusRepository.existsByIdAndVisibleTrue(dto.campusId()))
+        if (dto.campusId() != null && !campusRepository.existsByIdAndVisibleTrue(dto.campusId()))
             throw new NotFoundException("Campus não encontrado.");
 
         Course course = mapper.toCourse(dto);
@@ -89,7 +89,7 @@ public class CourseService {
         if (!Objects.equals(course.getKnowledgeAreaId(), dto.areaConhecimentoId()) && !knowledgeAreaRepository.existsByIdAndVisibleTrue(dto.areaConhecimentoId()))
             throw new NotFoundException("Área de conhecimento não encontrada");
 
-        if (!Objects.equals(course.getCampusId(), dto.campusId()) && !campusRepository.existsByIdAndVisibleTrue(dto.campusId()))
+        if (dto.campusId() != null && !Objects.equals(course.getCampusId(), dto.campusId()) && !campusRepository.existsByIdAndVisibleTrue(dto.campusId()))
             throw new NotFoundException("Campus não encontrado");
 
         mapper.updateCourse(course, dto);

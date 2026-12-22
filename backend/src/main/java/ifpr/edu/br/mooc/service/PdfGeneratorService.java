@@ -105,12 +105,11 @@ public class PdfGeneratorService {
             // Construir o texto com os dados do certificado
             String mainText = String.format(
                     "%s, CPF %s CONCLUIU O CURSO %s, " +
-                            "OFERTADO PELO CAMPUS DE %s, COM " +
-                            "CARGA HORÁRIA DE %s HORAS NA DATA DE %s.",
+                            "%sCOM CARGA HORÁRIA DE %s HORAS NA DATA DE %s.",
                     certificate.getStudentName().toUpperCase(),
                     formatCpf(certificate.getStudentCpf()),
                     certificate.getCourseName().toUpperCase(),
-                    certificate.getCampusName().toUpperCase().replace("IFPR - CAMPUS ", "").replace("IFPR - CÂMPUS ", ""),
+                    campusText(certificate.getCampusName()),
                     certificate.getWorkload(),
                     certificate.getCompletionDate().format(DATE_FORMATTER)
             );
@@ -175,6 +174,14 @@ public class PdfGeneratorService {
                 .setFixedPosition((PAGE_WIDTH - SYMBOL_SIZE) / 2, 480));
     }
 
+    private String campusText(String campusName) {
+        if (campusName == null) {
+            return "";
+        }
+        return "OFERTADO PELO CAMPUS DE %s, ".formatted(
+                campusName.toUpperCase().replace("IFPR - CAMPUS ", "").replace("IFPR - CÂMPUS ", ""));
+    }
+
     /**
      * Adiciona metadados criptográficos ao PDF
      */
@@ -193,7 +200,9 @@ public class PdfGeneratorService {
         customMetadata.put("StudentCpf", certificate.getStudentCpf());
         customMetadata.put("CourseName", certificate.getCourseName());
         customMetadata.put("Workload", certificate.getWorkload());
-        customMetadata.put("CampusName", certificate.getCampusName());
+        if (certificate.getCampusName() != null) {
+            customMetadata.put("CampusName", certificate.getCampusName());
+        }
         customMetadata.put("CompletionDate", certificate.getCompletionDate().format(DATE_FORMATTER));
         customMetadata.put("Algorithm", "SHA256withRSA");
         customMetadata.put("Hash", certificate.getDocumentHash());

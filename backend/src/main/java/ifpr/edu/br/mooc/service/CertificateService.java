@@ -1,5 +1,6 @@
 package ifpr.edu.br.mooc.service;
 
+import ifpr.edu.br.mooc.entity.Campus;
 import ifpr.edu.br.mooc.entity.Certificate;
 import ifpr.edu.br.mooc.entity.CertificateRequest;
 import ifpr.edu.br.mooc.entity.Enrollment;
@@ -77,7 +78,8 @@ public class CertificateService {
         String studentCpf = enrollment.getUser().getCpf();
         String courseName = enrollment.getCourse().getName();
         String workload = enrollment.getCourse().getWorkload().toString();
-        String campusName = enrollment.getCourse().getCampus().getName();
+        Campus campus = enrollment.getCourse().getCampus();
+        String campusName = campus != null ? campus.getName() : null;
         String completionDate = enrollment.getCompletedAt().format(DATE_FORMATTER);
 
         // 6. Gerar hash dos dados atuais

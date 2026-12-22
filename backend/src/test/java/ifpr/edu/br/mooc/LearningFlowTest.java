@@ -43,6 +43,17 @@ class LearningFlowTest extends IntegrationTest {
     }
 
     @Test
+    void cursoSemFotoNaoDevolveUrlEmMeusCursos() throws Exception {
+        long courseId = createCourse(admin, 1);
+        enroll(student, courseId);
+
+        JsonNode courses = json(call(HttpMethod.GET, "/enrollments/my-courses", student, null)
+                .andExpect(status().isOk())).get("conteudo");
+        assertEquals(courseId, courses.get(0).get("cursoId").asLong());
+        assertTrue(courses.get(0).get("miniatura").isNull());
+    }
+
+    @Test
     void cursoOcultoSoApareceParaAdminEInscritos() throws Exception {
         long courseId = createCourse(admin, 1);
         enroll(student, courseId);

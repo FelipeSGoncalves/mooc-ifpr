@@ -78,7 +78,9 @@ public class EnrollmentService {
                 .map(enrollment -> {
                     MyCoursesResDto dto = mapper.toMyCoursesResDto(enrollment);
 
-                    String thumbnailUrl = courseService.generateThumbnailUrl(enrollment.getCourse().getId());
+                    String thumbnailUrl = enrollment.getCourse().getThumbnail() != null
+                            ? courseService.generateThumbnailUrl(enrollment.getCourse().getId())
+                            : null;
 
                     return new MyCoursesResDto(
                             dto.enrollmentId(),

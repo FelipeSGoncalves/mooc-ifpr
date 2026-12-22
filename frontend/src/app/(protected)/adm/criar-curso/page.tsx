@@ -9,7 +9,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import styles from "./CriarCurso.module.css";
 import type { RcFile, UploadFile } from "antd/es/upload/interface";
-import { parseCookies } from "nookies";
 
 import { getKnowledgeAreas, KnowledgeArea, uploadCourseThumbnail } from "@/services/courseService";
 import { getCampuses, ConfigItem } from "@/services/configurationService";
@@ -58,10 +57,8 @@ export default function CriarCursoPage() {
       campusId: values.campus,
     };
     
-    const token = parseCookies().jwt_token;
-    if (!token) { message.error("Autenticação expirou."); setLoading(false); return; }
     try {
-      const newCourse = await apiRequest<{ id: number }>("/courses", { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(courseData), });
+      const newCourse = await apiRequest<{ id: number }>("/courses", { method: 'POST', body: JSON.stringify(courseData), });
       if (fileList.length > 0) {
         message.loading({ content: 'Curso criado, enviando imagem...', key: 'upload' });
         const imageFile = fileList[0] as RcFile;

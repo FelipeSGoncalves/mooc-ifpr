@@ -1,7 +1,6 @@
 // src/services/certificateRequestService.ts
 
-import { apiRequest, ApiError } from "./api";
-import { parseCookies } from "nookies";
+import { apiRequest } from "./api";
 
 // Interface para a resposta paginada
 interface PaginatedResponse<T> {
@@ -37,20 +36,13 @@ export interface CertificateRequest {
  * @param status Filtra as solicitações por status.
  */
 export async function getCertificateRequests(status?: 'analise' | 'aprovado' | 'reprovado'): Promise<PaginatedResponse<CertificateRequest>> {
-  const token = parseCookies().jwt_token;
-  if (!token) {
-    throw new ApiError("Usuário não autenticado", 401);
-  }
-
   const params = new URLSearchParams();
   if (status) {
     params.append("status", status);
   }
   params.append("size", "50"); // Busca até 50 por vez
 
-  return apiRequest<PaginatedResponse<CertificateRequest>>(`/certificate-requests?${params.toString()}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  return apiRequest<PaginatedResponse<CertificateRequest>>(`/certificate-requests?${params.toString()}`);
 }
 
 /**
@@ -64,11 +56,6 @@ export async function updateCertificateRequestStatus(
   status: 'aprovado' | 'reprovado',
   rejectionReason?: string
 ): Promise<CertificateRequest> {
-  const token = parseCookies().jwt_token;
-  if (!token) {
-    throw new ApiError("Usuário não autenticado", 401);
-  }
-
   const payload = {
     status,
     ...(status === 'reprovado' && { motivoReprovacao: rejectionReason }),
@@ -76,7 +63,6 @@ export async function updateCertificateRequestStatus(
 
   return apiRequest<CertificateRequest>(`/certificate-requests/${requestId}`, {
     method: 'PATCH',
-    headers: { Authorization: `Bearer ${token}` },
     body: JSON.stringify(payload),
   });
 }

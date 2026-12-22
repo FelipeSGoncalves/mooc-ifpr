@@ -1,55 +1,39 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { jwtDecode } from 'jwt-decode';
-import { parseCookies } from 'nookies'; // Importar o parseCookies
-
-interface User {
-  userId: number;
-  fullName: string;
-  role: 'ADMIN' | 'STUDENT';
-}
-
-interface DecodedToken {
-  userId: number;
-  fullName: string;
-  role: User['role'];
-}
+import { getSession, SessionUser } from '@/services/authService';
 
 interface AuthContextType {
-  user: User | null;
+  user: SessionUser | null;
   loading: boolean;
+  setUser: (user: SessionUser | null) => void;
 }
 
-const AuthContext = createContext<AuthContextType>({ user: null, loading: true });
+const AuthContext = createContext<AuthContextType>({ user: null, loading: true, setUser: () => {} });
+
+const PROTECTED_PREFIXES = ['/adm', '/aluno'];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      // CORREÇÃO: Lendo o token dos cookies em vez do localStorage
-      const cookies = parseCookies();
-      const token = cookies.jwt_token;
-
-      if (token) {
-        const decodedToken = jwtDecode<DecodedToken>(token);
-        setUser({
-            userId: decodedToken.userId,
-            fullName: decodedToken.fullName,
-            role: decodedToken.role 
-        });
-      }
-    } catch (error) {
-      console.error("Falha ao processar o token:", error);
-    } finally {
-      setLoading(false);
-    }
+    getSession()
+      .then((sessionUser) => {
+        // Sessão recusada pelo backend (ex.: usuário desativado): ele já apagou o cookie
+        if (!sessionUser && PROTECTED_PREFIXES.some((prefix) => window.location.pathname.startsWith(prefix))) {
+          window.location.href = '/auth/login';
+          return;
+        }
+        // Se um login terminou antes desta resposta, mantém o usuário que ele definiu
+        setUser((current) => current ?? sessionUser);
+      })
+      .catch((error) => console.error("Falha ao carregar a sessão:", error))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading }}>
+    <AuthContext.Provider value={{ user, loading, setUser }}>
       {children}
     </AuthContext.Provider>
   );

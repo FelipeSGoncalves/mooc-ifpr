@@ -54,13 +54,10 @@ export function useRegister() {
       await registerUser(payload);
 
       // Login automático
-      const { token } = await login({
+      await login({
         email: payload.email,
         password: payload.password,
       });
-
-      // salva cookie
-      document.cookie = `jwt_token=${token}; path=/; max-age=${30 * 86400}`;
 
       messageApi.success("Cadastro realizado com sucesso!");
       window.location.href = "/aluno/dashboard";

@@ -10,7 +10,6 @@ import {
 import styles from "./DashboardPage.module.css";
 
 import { apiRequest, ApiError } from "@/services/api";
-import { parseCookies } from "nookies";
 import {
   getKnowledgeAreas, createKnowledgeArea, updateKnowledgeArea,
   getCampuses, createCampus, updateCampus,
@@ -191,9 +190,6 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const fetchDashboardData = async () => {
-      const token = parseCookies().jwt_token;
-      if (!token) return;
-
       // 1. Configurações
       try {
         const config = await getAutoApproveStatus();
@@ -205,9 +201,7 @@ export default function DashboardPage() {
       // 2. Solicitações Pendentes
       setLoadingRequests(true);
       try {
-        const requestsCount = await apiRequest<number>("/certificate-requests/count/pending", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const requestsCount = await apiRequest<number>("/certificate-requests/count/pending");
         setPendingRequests(requestsCount);
       } catch (error) {
         console.error("Erro requests:", error);

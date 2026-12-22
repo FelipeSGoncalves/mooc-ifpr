@@ -48,6 +48,8 @@ export async function apiRequest<TResponse>(
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     cache: "no-store",
+    // Envia o cookie httpOnly da sessão
+    credentials: "include",
     ...init,
     headers,
   });

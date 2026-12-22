@@ -14,7 +14,6 @@ import {
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import styles from "./CriarAula.module.css";
-import { parseCookies } from "nookies";
 import { apiRequest, ApiError } from "@/services/api";
 
 const { Title } = Typography;
@@ -51,17 +50,9 @@ function CreateLessonForm() {
       urlVideo: values.urlVideo,
     };
 
-    const token = parseCookies().jwt_token;
-    if (!token) {
-      message.error("Você não está autenticado.");
-      setLoading(false);
-      return;
-    }
-
     try {
       await apiRequest(`/courses/${courseId}/lessons`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
         body: JSON.stringify(lessonData),
       });
 

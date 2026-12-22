@@ -8,7 +8,6 @@ import {
   App,
   Card,
   Tag,
-  Carousel, 
   Button, 
 } from "antd";
 import { ClockCircleOutlined } from "@ant-design/icons";
@@ -18,6 +17,7 @@ import styles from "./DashboardPage.module.css";
 
 import { getCourses, Course } from "@/services/courseService";
 import { getMyCourses } from "@/services/enrollmentService";
+import CourseCarousel from "@/components/CourseCarousel";
 import fallbackImage from "@/assets/thumbnail-padrao.png";
 
 const { Title } = Typography;
@@ -35,38 +35,6 @@ interface MyCourse {
     nome: string;
   };
 }
-
-
-const carouselSettings = {
-  dots: true,
-  infinite: false,
-  speed: 500,
-  slidesToShow: 4,
-  slidesToScroll: 4,
-  responsive: [
-    {
-      breakpoint: 1200,
-      settings: {
-        slidesToShow: 3,
-        slidesToScroll: 3,
-      },
-    },
-    {
-      breakpoint: 992,
-      settings: {
-        slidesToShow: 2,
-        slidesToScroll: 2,
-      },
-    },
-    {
-      breakpoint: 576,
-      settings: {
-        slidesToShow: 1,
-        slidesToScroll: 1,
-      },
-    },
-  ],
-};
 
 
 export default function AlunoDashboardPage() {
@@ -119,7 +87,7 @@ export default function AlunoDashboardPage() {
     }
 
     return (
-        <Carousel {...carouselSettings} arrows>
+        <CourseCarousel>
         {courses.map((course) => {
           const courseId = isMyCourse ? (course as MyCourse).cursoId : (course as Course).id;
           return (
@@ -150,7 +118,7 @@ export default function AlunoDashboardPage() {
             </div>
           );
         })}
-      </Carousel>
+      </CourseCarousel>
     );
   };
 

@@ -89,6 +89,7 @@
 
 .carouselItem {
   padding: 0 8px;
+  box-sizing: border-box;
 }
 
 /* Estilos dos Cards */

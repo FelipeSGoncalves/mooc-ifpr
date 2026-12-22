@@ -1,12 +1,15 @@
 package ifpr.edu.br.mooc.controller.impl;
 
 import ifpr.edu.br.mooc.controller.AuthController;
+import ifpr.edu.br.mooc.dto.passwordReset.PasswordResetConfirmRequest;
+import ifpr.edu.br.mooc.dto.passwordReset.PasswordResetRequest;
 import ifpr.edu.br.mooc.dto.user.LoginRequest;
 import ifpr.edu.br.mooc.dto.user.LoginResponse;
 import ifpr.edu.br.mooc.dto.user.UserResponse;
 import ifpr.edu.br.mooc.security.AuthCookieService;
 import ifpr.edu.br.mooc.security.JwtUserPrincipal;
 import ifpr.edu.br.mooc.service.AuthService;
+import ifpr.edu.br.mooc.service.PasswordResetService;
 import ifpr.edu.br.mooc.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -27,6 +30,7 @@ public class AuthControllerImpl implements AuthController {
     private final AuthService authService;
     private final AuthCookieService authCookieService;
     private final UserService userService;
+    private final PasswordResetService passwordResetService;
 
     @Override
     @PostMapping("/login")
@@ -45,6 +49,26 @@ public class AuthControllerImpl implements AuthController {
     @Override
     @PostMapping("/logout")
     public ResponseEntity<Void> logout() {
+        return noSession();
+    }
+
+    /**
+     * Responde igual com ou sem conta para o e-mail informado.
+     */
+    @Override
+    @PostMapping("/password-reset")
+    public ResponseEntity<Void> requestPasswordReset(
+            @Valid @RequestBody PasswordResetRequest request,
+            HttpServletRequest httpRequest
+    ) {
+        passwordResetService.request(request.email(), httpRequest.getRemoteAddr());
+        return ResponseEntity.accepted().build();
+    }
+
+    @Override
+    @PostMapping("/password-reset/confirm")
+    public ResponseEntity<Void> confirmPasswordReset(@Valid @RequestBody PasswordResetConfirmRequest request) {
+        passwordResetService.confirm(request.token(), request.password());
         return noSession();
     }
 

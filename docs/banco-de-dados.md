@@ -7,6 +7,7 @@ O esquema é criado e versionado pelo Flyway (`backend/src/main/resources/db/mig
 | Tabela | Finalidade |
 |---|---|
 | `usuario` | Usuários do sistema (Aluno ou Administrador) |
+| `recuperacao_senha` | Pedido de nova senha em aberto, um por usuário |
 | `campus` | Campi de origem dos cursos |
 | `area_conhecimento` | Áreas de conhecimento usadas para classificar os cursos |
 | `curso` | Cursos oferecidos |
@@ -28,9 +29,17 @@ O esquema é criado e versionado pelo Flyway (`backend/src/main/resources/db/mig
 | data_nascimento | DATE | NOT NULL | Data de nascimento |
 | email | VARCHAR(70) | NOT NULL, UNIQUE | E-mail de login |
 | senha | VARCHAR(255) | NOT NULL | Hash BCrypt |
+| senha_alterada_em | TIMESTAMPTZ | NULL | Última recuperação de senha. Sessões anteriores não valem |
 | tipo_usuario | VARCHAR(20) | `STUDENT` ou `ADMIN` | Perfil |
 | ativo | BOOLEAN | DEFAULT TRUE | Exclusão lógica |
 | criado_em / atualizado_em | TIMESTAMP | | Auditoria |
+
+### recuperacao_senha
+| Campo | Tipo | Restrições | Descrição |
+|---|---|---|---|
+| usuario_id | BIGINT | PK, FK → usuario | Um pedido por usuário |
+| token_hash | VARCHAR(64) | NOT NULL, UNIQUE | SHA-256 do código do link |
+| expira_em | TIMESTAMPTZ | NOT NULL | Validade, de 30 minutos |
 
 ### curso
 | Campo | Tipo | Restrições | Descrição |
@@ -121,4 +130,4 @@ Se a aula não tem `duracao_segundos`, o servidor usa a duração informada pelo
 | aprovacao_automatica | BOOLEAN | NOT NULL, DEFAULT FALSE | Aprova as solicitações sem passar pelo administrador |
 | ativada_em / desativada_em | TIMESTAMP | NULL | Última mudança |
 
-As colunas acima já consideram as migrations V1 a V8. A chave pública saiu da tabela na V7 e fica só no servidor. Na dúvida, prevalece o SQL.
+As colunas acima já consideram as migrations V1 a V10. A chave pública saiu da tabela na V7 e fica só no servidor. Na dúvida, prevalece o SQL.

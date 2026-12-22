@@ -3,6 +3,7 @@
 import { Form, Input, Button, Typography, message } from "antd";
 import { MailOutlined, LockOutlined } from "@ant-design/icons";
 import styles from "./LoginForm.module.css";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLogin } from "@/hooks/useLogin";
 
@@ -80,6 +81,12 @@ export default function LoginForm() {
           </Button>
         </Form.Item>
       </Form>
+
+      <Typography.Paragraph className={styles.helper}>
+        <Link href="/auth/recuperar-senha" className={styles.link}>
+          Esqueci minha senha
+        </Link>
+      </Typography.Paragraph>
     </div>
   );
 }

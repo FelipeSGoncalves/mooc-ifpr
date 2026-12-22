@@ -61,6 +61,8 @@ public class SecurityConfig {
                                 "/auth/login",
                                 "/auth/logout",
                                 "/auth/session",
+                                "/auth/password-reset",
+                                "/auth/password-reset/confirm",
                                 "/h2-console",
                                 "/h2-console/**",
                                 "/swagger-ui/**",

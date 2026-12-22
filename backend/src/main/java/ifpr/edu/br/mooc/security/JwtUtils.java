@@ -62,6 +62,10 @@ public class JwtUtils {
         return claims.get("userId", Long.class);
     }
 
+    public Instant extractIssuedAt(String token) {
+        return extractClaim(token, Claims::getIssuedAt).toInstant();
+    }
+
     public UserRole extractUserRole(String token) {
         Claims claims = extractAllClaims(token);
         String role = claims.get("role", String.class);

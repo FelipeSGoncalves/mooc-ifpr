@@ -20,6 +20,15 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Mensagem para mostrar ao usuário: a do campo recusado, a geral do backend ou a alternativa.
+ */
+export function errorMessage(error: unknown, fallback: string): string {
+  if (!(error instanceof ApiError)) return fallback;
+  const fields = (error.details as { errors?: Record<string, string> } | null)?.errors;
+  return Object.values(fields ?? {})[0] || error.message || fallback;
+}
+
 async function parseResponseBody(response: Response) {
   const contentType = response.headers.get("content-type");
   if (contentType?.includes("application/json")) {

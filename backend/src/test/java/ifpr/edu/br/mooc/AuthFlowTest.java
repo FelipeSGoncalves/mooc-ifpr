@@ -98,6 +98,16 @@ class AuthFlowTest extends IntegrationTest {
         assertAdminAreaRefuses(null, HttpStatus.UNAUTHORIZED);
     }
 
+    @Test
+    void semEmailConfiguradoARecuperacaoDeSenhaAvisaEOLoginFunciona() throws Exception {
+        User student = createUser(UserRole.STUDENT);
+
+        call(HttpMethod.POST, "/auth/password-reset", null, Map.of("email", student.getEmail()))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.message", containsString("não está ativada")));
+        login(student.getEmail(), PASSWORD).andExpect(status().isOk());
+    }
+
     private void assertAdminAreaRefuses(User user, HttpStatus expected) throws Exception {
         int code = expected.value();
         call(HttpMethod.GET, "/users", user, null).andExpect(status().is(code));

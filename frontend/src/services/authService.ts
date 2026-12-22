@@ -46,6 +46,23 @@ export async function registerUser(payload: RegisterPayload) {
   });
 }
 
+/**
+ * Pede o link de nova senha. A resposta é a mesma com ou sem conta para o e-mail.
+ */
+export async function requestPasswordReset(email: string) {
+  await apiRequest<void>("/auth/password-reset", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function confirmPasswordReset(token: string, password: string) {
+  await apiRequest<void>("/auth/password-reset/confirm", {
+    method: "POST",
+    body: JSON.stringify({ token, password }),
+  });
+}
+
 export async function logout() {
   // Só o backend consegue apagar o cookie httpOnly
   await apiRequest<void>("/auth/logout", { method: "POST" });

@@ -39,6 +39,7 @@ Aplicação web com:
 | RF21 | O sistema deve ter uma página inicial pública que explique o que é um MOOC e mostre um carrossel com os principais cursos. |
 | RF22 | O sistema deve ter um painel do Aluno com duas seções: cursos em andamento e cursos sugeridos. |
 | RF23 | O sistema deve ter uma página pública para verificar a autenticidade de um certificado pelo código ou pelo upload do PDF. |
+| RF24 | O usuário deve poder criar uma nova senha por um link enviado ao seu e-mail, quando o envio de e-mails estiver configurado. |
 
 ## Requisitos não funcionais
 
@@ -71,3 +72,4 @@ Aplicação web com:
 | RN15 | RF12 | A data de conclusão é gravada uma única vez, quando o curso é concluído, e não pode ser editada. |
 | RN16 | RF09 | Os vídeos das aulas ficam no YouTube, como públicos ou não listados, e sem restrição de direitos autorais. |
 | RN17 | RF11 | Aulas adicionadas depois que o Aluno concluiu o curso não desfazem a conclusão nem invalidam o certificado. |
+| RN18 | RF24 | O link de nova senha vale por 30 minutos e só pode ser usado uma vez. Trocar a senha encerra as sessões abertas. |

@@ -35,7 +35,7 @@ interface MyCourse {
   miniatura: string | null;
   cargaHoraria: number;
   concluido: boolean;
-  campus: { id: number; nome: string };
+  campus: { id: number; nome: string } | null;
   areaConhecimento: { id: number; nome: string };
 }
 

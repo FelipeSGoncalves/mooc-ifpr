@@ -1,6 +1,7 @@
 package ifpr.edu.br.mooc.mapper;
 
 import ifpr.edu.br.mooc.dto.course.*;
+import ifpr.edu.br.mooc.entity.Campus;
 import ifpr.edu.br.mooc.entity.Course;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -56,8 +57,7 @@ public interface CourseMapper {
     @Mapping(target = "miniatura", source = "thumbnailUrl")
     @Mapping(target = "cargaHoraria", source = "course.workload")
     @Mapping(target = "visivel", source = "course.visible")
-    @Mapping(target = "campus.id", source = "course.campus.id")
-    @Mapping(target = "campus.nome", source = "course.campus.name")
+    @Mapping(target = "campus", source = "course.campus")
     @Mapping(target = "areaConhecimento.id", source = "course.knowledgeArea.id")
     @Mapping(target = "areaConhecimento.nome", source = "course.knowledgeArea.name")
     @Mapping(target = "criadoEm", source = "course.createdAt")
@@ -69,8 +69,7 @@ public interface CourseMapper {
     @Mapping(target = "miniatura", source = "thumbnailUrl")
     @Mapping(target = "visivel", source = "course.visible")
     @Mapping(target = "cargaHoraria", source = "course.workload")
-    @Mapping(target = "campus.id", source = "course.campus.id")
-    @Mapping(target = "campus.nome", source = "course.campus.name")
+    @Mapping(target = "campus", source = "course.campus")
     @Mapping(target = "areaConhecimento.id", source = "course.knowledgeArea.id")
     @Mapping(target = "areaConhecimento.nome", source = "course.knowledgeArea.name")
     @Mapping(target = "enrollmentId", expression = "java(enrollmentsByCourseId.get(course.getId()))")
@@ -84,8 +83,7 @@ public interface CourseMapper {
     @Mapping(target = "visivel", source = "course.visible")
     @Mapping(target = "criadoEm", source = "course.createdAt")
     @Mapping(target = "editadoEm", source = "course.updatedAt")
-    @Mapping(target = "campus.id", source = "course.campus.id")
-    @Mapping(target = "campus.nome", source = "course.campus.name")
+    @Mapping(target = "campus", source = "course.campus")
     @Mapping(target = "areaConhecimento.id", source = "course.knowledgeArea.id")
     @Mapping(target = "areaConhecimento.nome", source = "course.knowledgeArea.name")
     @Mapping(target = "aulas", source = "lessons")
@@ -96,4 +94,13 @@ public interface CourseMapper {
             CourseWithLessonsResDto.InscricaoInfoDto enrollmentInfo,
             String thumbnailUrl
     );
+
+    @Mapping(target = "nome", source = "name")
+    CourseDetailResDto.CampusInfo toCourseDetailCampus(Campus campus);
+
+    @Mapping(target = "nome", source = "name")
+    CourseListResDto.CampusDto toCourseListCampus(Campus campus);
+
+    @Mapping(target = "nome", source = "name")
+    CourseWithLessonsResDto.CampusDto toCourseWithLessonsCampus(Campus campus);
 }

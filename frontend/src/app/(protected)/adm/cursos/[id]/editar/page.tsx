@@ -27,7 +27,7 @@ interface EditCourseFormValues {
   cargaHoraria: number;
   nomeProfessor: string;
   areaConhecimento: number;
-  campusId: number;
+  campusId?: number;
   visivel: boolean;
 }
 
@@ -59,7 +59,8 @@ export default function EditarCursoPage() {
         ]);
 
         setKnowledgeAreas(areasData.conteudo || []);
-        setCampuses(campusesData.conteudo || []); // 4. Armazena os campi
+        // 4. Só os campi visíveis, mais o que o curso já usa
+        setCampuses((campusesData.conteudo || []).filter(campus => campus.visible || campus.id === course.campus?.id));
 
         form.setFieldsValue({
           titulo: course.nome,
@@ -68,7 +69,7 @@ export default function EditarCursoPage() {
           nomeProfessor: course.nomeProfessor,
           areaConhecimento: course.areaConhecimento.id,
           // 5. Preenche o campo de campus com o valor atual do curso
-          campusId: course.campus.id, 
+          campusId: course.campus?.id,
           visivel: course.visivel,
         });
         setCurrentThumbnailUrl(course.miniatura);
@@ -128,10 +129,10 @@ export default function EditarCursoPage() {
         <Form.Item name="descricao" label="Descrição" rules={[{ required: true }]}><Input.TextArea rows={4} /></Form.Item>
         <Row gutter={24}><Col xs={24} md={12}><Form.Item name="nomeProfessor" label="Nome do Professor" rules={[{ required: true }]}><Input size="large" /></Form.Item></Col><Col xs={24} md={12}><Form.Item name="areaConhecimento" label="Área do Curso" rules={[{ required: true }]}><Select options={knowledgeAreas.map(area => ({ value: area.id, label: area.name }))} size="large" /></Form.Item></Col></Row>
         
-        {/* --- 7. CAMPO DE CAMPUS ADICIONADO --- */}
-        <Form.Item name="campusId" label="Campus de Origem" rules={[{ required: true, message: 'Selecione o campus!' }]}>
-            <Select placeholder="Selecione um campus" options={campuses.map(campus => ({ value: campus.id, label: campus.name }))} size="large" />
-        </Form.Item>
+        {/* Sem campus visível, o campo não aparece */}
+        {campuses.length > 0 && <Form.Item name="campusId" label="Campus de Origem (Opcional)">
+            <Select allowClear placeholder="Selecione um campus" options={campuses.map(campus => ({ value: campus.id, label: campus.name }))} size="large" />
+        </Form.Item>}
         
         <Form.Item name="visivel" label="Visibilidade" rules={[{ required: true }]}><Select size="large"><Option value={true}>Público</Option><Option value={false}>Privado</Option></Select></Form.Item>
         <Form.Item label="Thumbnail (Opcional)">

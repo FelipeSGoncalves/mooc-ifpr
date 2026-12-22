@@ -41,7 +41,7 @@ public class Certificate {
     @Column(name = "carga_horaria", nullable = false, columnDefinition = "TEXT")
     private String workload;
 
-    @Column(name = "nome_campus", nullable = false)
+    @Column(name = "nome_campus")
     private String campusName;
 
     @Column(name = "data_conclusao", nullable = false)

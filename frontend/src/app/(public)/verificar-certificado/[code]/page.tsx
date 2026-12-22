@@ -85,7 +85,7 @@ export default function ValidarCertificadoPorLink() {
                   <Descriptions.Item label="CPF">{result.studentCpf}</Descriptions.Item>
                   <Descriptions.Item label="Curso">{result.courseName}</Descriptions.Item>
                   <Descriptions.Item label="Carga Horária">{result.workload} horas</Descriptions.Item>
-                  <Descriptions.Item label="Campus">{result.campusName}</Descriptions.Item>
+                  {result.campusName && <Descriptions.Item label="Campus">{result.campusName}</Descriptions.Item>}
                   <Descriptions.Item label="Conclusão">
                     {dayjs(result.completionDate).format("DD/MM/YYYY")}
                   </Descriptions.Item>

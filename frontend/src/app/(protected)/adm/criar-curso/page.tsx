@@ -23,7 +23,7 @@ interface CreateCourseFormValues {
   cargaHoraria: number;
   nomeProfessor: string;
   areaConhecimento: number;
-  campus: number;
+  campus?: number;
 }
 
 export default function CriarCursoPage() {
@@ -41,7 +41,7 @@ export default function CriarCursoPage() {
       .catch(() => message.error("Não foi possível carregar as áreas de conhecimento."));
 
     getCampuses()
-      .then(data => setCampuses(data.conteudo || []))
+      .then(data => setCampuses((data.conteudo || []).filter(campus => campus.visible)))
       .catch(() => message.error("Não foi possível carregar a lista de campi."));
   }, [message]);
 
@@ -99,10 +99,10 @@ export default function CriarCursoPage() {
           </Col>
         </Row>
         
-        {/* --- 5. CAMPO DE CAMPUS ADICIONADO --- */}
-        <Form.Item name="campus" label="Campus de Origem" rules={[{ required: true, message: "Selecione o campus!" }]}>
-            <Select placeholder="Selecione um campus" options={campuses.map(campus => ({ value: campus.id, label: campus.name }))} size="large" />
-        </Form.Item>
+        {/* Sem campus visível, o campo não aparece */}
+        {campuses.length > 0 && <Form.Item name="campus" label="Campus de Origem (Opcional)">
+            <Select allowClear placeholder="Selecione um campus" options={campuses.map(campus => ({ value: campus.id, label: campus.name }))} size="large" />
+        </Form.Item>}
         
         {/* ... (campo de thumbnail e botões) ... */}
         <Form.Item name="thumbnail" label="Thumbnail do Curso (Opcional)"><Dragger fileList={fileList} beforeUpload={(file) => { setFileList([file]); return false; }} onRemove={() => setFileList([])} maxCount={1}><p className="ant-upload-drag-icon"><UploadOutlined /></p><p className="ant-upload-text">Clique ou arraste a imagem</p></Dragger></Form.Item>

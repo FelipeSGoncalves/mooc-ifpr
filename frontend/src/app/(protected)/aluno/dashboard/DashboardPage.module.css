@@ -33,6 +33,7 @@
 /* Novo: Estilo para cada item dentro do carrossel */
 .carouselItem {
   padding: 8px;
+  box-sizing: border-box;
 }
 
 /* Estilos dos Cards (reaproveitados) */

@@ -8,7 +8,6 @@ import {
   App,
   Card,
   Tag,
-  Carousel,
   Button,
 } from "antd";
 import { ClockCircleOutlined, CheckCircleOutlined } from "@ant-design/icons";
@@ -17,25 +16,12 @@ import Link from "next/link";
 import styles from "./HomePage.module.css";
 
 import { getCourses, Course } from "@/services/courseService";
+import CourseCarousel from "@/components/CourseCarousel";
 import fallbackImage from "@/assets/thumbnail-padrao.png";
 import heroImage from "@/assets/pessoasLogin.png"; 
 
 const { Title, Paragraph, Text } = Typography;
 const { Meta } = Card;
-
-// Configurações do carrossel (semelhante ao da dashboard do aluno)
-const carouselSettings = {
-  dots: true,
-  infinite: false,
-  speed: 500,
-  slidesToShow: 4,
-  slidesToScroll: 4,
-  responsive: [
-    { breakpoint: 1200, settings: { slidesToShow: 3, slidesToScroll: 3 } },
-    { breakpoint: 992, settings: { slidesToShow: 2, slidesToScroll: 2 } },
-    { breakpoint: 576, settings: { slidesToShow: 1, slidesToScroll: 1 } },
-  ],
-};
 
 export default function HomePage() {
   const { message } = App.useApp();
@@ -66,7 +52,7 @@ export default function HomePage() {
       return <Empty description="Nenhum curso disponível no momento." />;
     }
     return (
-      <Carousel {...carouselSettings} arrows className={styles.carousel}>
+      <CourseCarousel className={styles.carousel}>
         {courses.map((course) => (
           <div key={course.id} className={styles.carouselItem}>
             <Link href={`/curso/${course.id}`}>
@@ -94,7 +80,7 @@ export default function HomePage() {
             </Link>
           </div>
         ))}
-      </Carousel>
+      </CourseCarousel>
     );
   };
 

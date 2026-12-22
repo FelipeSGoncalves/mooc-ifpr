@@ -1,0 +1,153 @@
+package ifpr.edu.br.mooc;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.itextpdf.kernel.pdf.PdfDocument;
+import com.itextpdf.kernel.pdf.PdfReader;
+import com.itextpdf.kernel.pdf.PdfWriter;
+import ifpr.edu.br.mooc.entity.User;
+import ifpr.edu.br.mooc.entity.enums.UserRole;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.ResultActions;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+class CertificateFlowTest extends IntegrationTest {
+
+    private User admin;
+    private User student;
+    private long enrollmentId;
+    private long lessonId;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        admin = createUser(UserRole.ADMIN);
+        student = createUser(UserRole.STUDENT);
+        long courseId = createCourse(admin, 1);
+        enrollmentId = enroll(student, courseId);
+        lessonId = course(student, courseId).get("aulas").get(0).get("id").asLong();
+        setAutoApprove(false);
+    }
+
+    @Test
+    void certificadoExigeConclusaoEAprovacao() throws Exception {
+        generate(student).andExpect(status().isBadRequest());
+
+        completeLesson(student, enrollmentId, lessonId);
+        generate(student).andExpect(status().isBadRequest());
+
+        updateRequest("aprovado", null);
+        generate(student)
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF));
+        generate(createUser(UserRole.STUDENT)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void solicitacaoReprovadaNaoGeraCertificado() throws Exception {
+        completeLesson(student, enrollmentId, lessonId);
+        updateRequest("reprovado", "Dados incorretos");
+
+        generate(student).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void aprovacaoAutomaticaLiberaOCertificado() throws Exception {
+        setAutoApprove(true);
+        completeLesson(student, enrollmentId, lessonId);
+
+        generate(student).andExpect(status().isOk());
+    }
+
+    @Test
+    void verificacaoAceitaOriginalERecusaAlterado() throws Exception {
+        completeLesson(student, enrollmentId, lessonId);
+        updateRequest("aprovado", null);
+        byte[] pdf = generate(student).andReturn().getResponse().getContentAsByteArray();
+        String code = readInfo(pdf, "CertificateId");
+
+        call(HttpMethod.GET, "/certificates/validate/code/" + code, null, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isValid").value(true))
+                .andExpect(jsonPath("$.studentName").value(student.getFullName()))
+                .andExpect(jsonPath("$.studentCpf").value(maskedCpf()));
+        call(HttpMethod.GET, "/certificates/validate/code/nao-existe", null, null)
+                .andExpect(jsonPath("$.isValid").value(false));
+
+        validatePdf(pdf).andExpect(jsonPath("$.isValid").value(true));
+        validatePdf(withInfo(pdf, "StudentName", "Outra Pessoa")).andExpect(jsonPath("$.isValid").value(false));
+        validatePdf(withInfo(pdf, "Signature", "YXNzaW5hdHVyYSBmYWxzYQ==")).andExpect(jsonPath("$.isValid").value(false));
+    }
+
+    @Test
+    void baixarDeNovoMantemOMesmoCodigo() throws Exception {
+        completeLesson(student, enrollmentId, lessonId);
+        updateRequest("aprovado", null);
+
+        String first = readInfo(generate(student).andReturn().getResponse().getContentAsByteArray(), "CertificateId");
+        String second = readInfo(generate(student).andReturn().getResponse().getContentAsByteArray(), "CertificateId");
+
+        assertEquals(first, second);
+    }
+
+    private ResultActions generate(User user) throws Exception {
+        return call(HttpMethod.POST, "/certificates/generate", user, Map.of("enrollmentId", enrollmentId));
+    }
+
+    private void setAutoApprove(boolean enabled) throws Exception {
+        call(HttpMethod.PATCH, "/admin/auto-approve", admin, Map.of("enabled", enabled)).andExpect(status().isOk());
+    }
+
+    private void updateRequest(String newStatus, String reason) throws Exception {
+        JsonNode requests = json(call(HttpMethod.GET, "/certificate-requests?size=100", admin, null)
+                .andExpect(status().isOk())).get("conteudo");
+        for (JsonNode request : requests) {
+            if (request.get("enrollmentId").asLong() == enrollmentId) {
+                Map<String, String> body = reason == null
+                        ? Map.of("status", newStatus)
+                        : Map.of("status", newStatus, "motivoReprovacao", reason);
+                call(HttpMethod.PATCH, "/certificate-requests/" + request.get("id").asText(), admin, body)
+                        .andExpect(status().isOk());
+                return;
+            }
+        }
+        throw new AssertionError("A conclusão do curso deveria ter criado a solicitação de certificado");
+    }
+
+    private ResultActions validatePdf(byte[] pdf) throws Exception {
+        return mockMvc.perform(multipart("/certificates/validate/pdf")
+                        .file(new MockMultipartFile("file", "certificado.pdf", MediaType.APPLICATION_PDF_VALUE, pdf)))
+                .andExpect(status().isOk());
+    }
+
+    private String readInfo(byte[] pdf, String key) throws Exception {
+        try (PdfDocument document = new PdfDocument(new PdfReader(new ByteArrayInputStream(pdf)))) {
+            return document.getDocumentInfo().getMoreInfo(key);
+        }
+    }
+
+    private byte[] withInfo(byte[] pdf, String key, String value) throws Exception {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        try (PdfDocument document = new PdfDocument(
+                new PdfReader(new ByteArrayInputStream(pdf)), new PdfWriter(output))) {
+            document.getDocumentInfo().setMoreInfo(key, value);
+        }
+        return output.toByteArray();
+    }
+
+    private String maskedCpf() {
+        String cpf = student.getCpf();
+        return "***." + cpf.substring(3, 6) + "." + cpf.substring(6, 9) + "-**";
+    }
+}

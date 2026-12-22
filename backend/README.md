@@ -68,7 +68,16 @@ mvn spring-boot:run
 
 A aplicação estará disponível em: `http://localhost:8080/mooc`
 
-### 5. Importe Arquivo Insomnia
+### 5. Rodar os testes
+
+Com o Docker ligado, execute:
+```bash
+mvn verify
+```
+
+Os testes criam um PostgreSQL descartável pelo Testcontainers. Seu banco local não é usado. O GitHub roda os mesmos testes, além do lint e do build do frontend, a cada pull request.
+
+### 6. Importe Arquivo Insomnia
 
 Após iniciar a aplicação, importe a collection do Insomnia que está no seguinte arquivo:
 ```

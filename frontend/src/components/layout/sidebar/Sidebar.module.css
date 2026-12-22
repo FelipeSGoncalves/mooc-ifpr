@@ -50,7 +50,7 @@
 .active {
   background-color: var(--cor-primaria-clara);
   font-weight: 500;
-  border-left: 4px solid var(--cor-destaque);
+  border-left: 4px solid var(--cor-destaque-clara);
 }
 
 .icon {

@@ -14,10 +14,10 @@
   grid-template-columns: 1fr 1.2fr;
   align-items: center;
   gap: 48px;
-  background-color: #fff;
+  background-color: var(--cor-fundo-card);
   padding: 32px;
-  border-radius: 16px;
-  border: 1px solid #f0f0f0;
+  border-radius: var(--raio-borda-grande);
+  border: 1px solid var(--cor-borda-suave);
 }
 
 .heroImage {
@@ -37,7 +37,7 @@
 .heroText p {
     font-size: 16px;
     line-height: 1.7;
-    color: #595959;
+    color: var(--cor-texto-secundario);
 }
 
 .benefitsList {
@@ -66,10 +66,10 @@
 /* --- Seção de Cursos --- */
 
 .coursesSection {
-    background-color: #fff;
+    background-color: var(--cor-fundo-card);
     padding: 32px;
-    border-radius: 16px;
-    border: 1px solid #f0f0f0;
+    border-radius: var(--raio-borda-grande);
+    border: 1px solid var(--cor-borda-suave);
 }
 
 .coursesSection h3 {
@@ -95,12 +95,12 @@
 /* Estilos dos Cards */
 .courseCard {
   transition: all 0.3s ease;
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--cor-borda-suave);
   height: 100%;
 }
 .courseCard:hover {
   transform: translateY(-5px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--sombra-elevada);
 }
 .courseCard .ant-card-body {
   padding: 16px;
@@ -110,7 +110,7 @@
 }
 .cardFooter {
   margin-top: 16px;
-  color: #8c8c8c;
+  color: var(--cor-texto-suave);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -118,14 +118,14 @@
 
 /* Setas do carrossel */
 .carousel :global(.slick-arrow) {
-  background: white !important;
-  border: 1px solid #e8e8e8 !important;
-  color: #595959 !important;
+  background: var(--cor-fundo-card) !important;
+  border: 1px solid var(--cor-borda-suave) !important;
+  color: var(--cor-texto-secundario) !important;
   border-radius: 50%;
   z-index: 10;
   height: 40px;
   width: 40px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--sombra-padrao);
 }
 .carousel :global(.slick-arrow:hover) {
   color: var(--cor-destaque) !important;

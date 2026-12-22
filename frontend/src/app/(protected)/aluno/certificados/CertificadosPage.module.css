@@ -18,7 +18,7 @@
 }
 
 .certificateCard {
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--cor-borda-suave);
 }
 
 .certificateCard .ant-card-body {

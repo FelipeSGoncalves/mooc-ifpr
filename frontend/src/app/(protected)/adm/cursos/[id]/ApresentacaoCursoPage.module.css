@@ -22,7 +22,7 @@
 }
 
 .description {
-    color: #595959;
+    color: var(--cor-texto-secundario);
     margin-bottom: 24px !important;
 }
 
@@ -31,7 +31,7 @@
     height: auto;
     object-fit: cover;
     border-radius: var(--raio-borda-padrao);
-    border: 1px solid #f0f0f0;
+    border: 1px solid var(--cor-borda-suave);
 }
 
 /* ALTERAÇÃO APLICADA AQUI */
@@ -45,7 +45,7 @@
 .lessonsSection {
     margin-top: 40px;
     padding-top: 24px;
-    border-top: 1px solid #f0f0f0;
+    border-top: 1px solid var(--cor-borda-suave);
 }
 
 .lessonItem {
@@ -56,7 +56,7 @@
 }
 
 .lessonItem:hover {
-    background-color: #fafafa;
+    background-color: var(--cor-fundo-suave);
 }
 
 .addLessonButton {
@@ -80,14 +80,14 @@
 
 .lessonItem {
     padding: 15px 12px !important;
-    background-color: #fff;
+    background-color: var(--cor-fundo-card);
     cursor: default;
 }
 
 .dragHandle {
     cursor: grab;
     touch-action: none; /* Melhora a experiência em telas de toque */
-    color: #999;
+    color: var(--cor-texto-suave);
 }
 
 .dragHandle:active {

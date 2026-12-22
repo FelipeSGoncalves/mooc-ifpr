@@ -36,7 +36,7 @@ export default function HeaderPublic() {
 
         <div className={styles.buttonGroup}>
           <Link href="/auth/login">
-            <Button type="text" className={styles.loginButton} style={{ color: 'white' }}>Entrar</Button>
+            <Button type="text" className={styles.loginButton} style={{ color: 'var(--cor-texto-claro)' }}>Entrar</Button>
           </Link>
           <Link href="/auth/cadastro">
             <Button type="primary" className={styles.registerButton}>Cadastrar</Button>

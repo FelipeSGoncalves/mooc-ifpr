@@ -10,7 +10,7 @@
 }
 
 .name {
-  color: #fff;
+  color: var(--cor-texto-claro);
   font-size: 26px;
   font-weight: 700;
   line-height: 1.1;

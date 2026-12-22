@@ -1,6 +1,6 @@
 .footer {
-  background-color: #212529;
-  color: #adb5bd;
+  background-color: var(--cor-fundo-escuro);
+  color: var(--cor-texto-claro-suave);
   padding: 4px 24px;
 }
 
@@ -11,43 +11,43 @@
 }
 
 .brand {
-    color: #fff !important;
+    color: var(--cor-texto-claro) !important;
     font-weight: 700;
     margin-bottom: 16px !important;
 }
 
 .description {
-  color: #adb5bd;
+  color: var(--cor-texto-claro-suave);
   font-size: 15px;
   line-height: 1.7;
   max-width: 350px;
 }
 
 .footerTitle {
-  color: #fff !important;
+  color: var(--cor-texto-claro) !important;
   margin-bottom: 20px !important;
   font-weight: 600;
   font-size: 16px !important;
-  border-bottom: 2px solid var(--cor-destaque);
+  border-bottom: 2px solid var(--cor-destaque-clara);
   padding-bottom: 8px;
   display: inline-block;
 }
 
 .footerLink {
-  color: #adb5bd;
+  color: var(--cor-texto-claro-suave);
   transition: color 0.3s;
   font-size: 15px;
 }
 
 .footerLink:hover {
-  color: #fff;
+  color: var(--cor-texto-claro);
 }
 
 .copyright {
   margin-top: 48px;
   padding-top: 24px;
-  border-top: 1px solid #343a40;
+  border-top: 1px solid var(--cor-borda-escura);
   text-align: center;
-  color: #6c757d;
+  color: var(--cor-texto-claro-suave);
   font-size: 14px;
 }

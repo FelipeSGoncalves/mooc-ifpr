@@ -83,7 +83,7 @@ export default function CatalogoCursos() {
         </header>
         <div className={styles.controls}>
           <div className={styles.search}>
-            <Input size="large" placeholder="Pesquisar..." allowClear prefix={<SearchOutlined style={{ color: "rgba(3, 138, 113, 0.6)" }} />} value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} />
+            <Input size="large" placeholder="Pesquisar..." allowClear prefix={<SearchOutlined style={{ color: "var(--cor-destaque)" }} />} value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} />
           </div>
           <div className={styles.filters}>
             <Select size="large" placeholder="Área" options={knowledgeAreas.map(area => ({ label: area.name, value: area.id }))} allowClear value={selectedArea ?? undefined} onChange={(value) => setSelectedArea(value ?? null)} />

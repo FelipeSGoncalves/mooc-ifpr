@@ -15,7 +15,7 @@
 .result {
   margin-top: 24px;
   padding: 20px;
-  border-radius: 8px;
+  border-radius: var(--raio-borda-medio);
 }
 
 .status {
@@ -26,17 +26,17 @@
 }
 
 .valid {
-  color: #52c41a; /* Verde sucesso */
-  background-color: #f6ffed;
-  border: 1px solid #b7eb8f;
+  color: var(--cor-sucesso);
+  background-color: var(--cor-sucesso-fundo);
+  border: 1px solid var(--cor-sucesso-borda);
   padding: 16px;
-  border-radius: 8px;
+  border-radius: var(--raio-borda-medio);
 }
 
 .invalid {
-  color: #f5222d; /* Vermelho erro */
-  background-color: #fff1f0;
-  border: 1px solid #ffa39e;
+  color: var(--cor-erro);
+  background-color: var(--cor-erro-fundo);
+  border: 1px solid var(--cor-erro-borda);
   padding: 16px;
-  border-radius: 8px;
+  border-radius: var(--raio-borda-medio);
 }

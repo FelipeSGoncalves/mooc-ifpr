@@ -17,7 +17,7 @@ export default function FooterPublic() {
             <div className={styles.brandInfo}>
               <BrandLogo />
             </div>
-            <Paragraph className={styles.description} style={{color: '#b8b8b8ff', fontSize: '17px'}}>
+            <Paragraph className={styles.description} style={{color: 'var(--cor-texto-claro-suave)', fontSize: '17px'}}>
               {brand.description}
             </Paragraph>
           </Col>

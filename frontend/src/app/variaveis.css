@@ -1,0 +1,60 @@
+/*
+ * Variáveis visuais do site. Mude aqui, e não nos arquivos de cada tela.
+ * O Ant Design calcula tons a partir da cor de destaque e não aceita variável CSS nela:
+ * ao mudar --cor-destaque, mude também a constante destaque em src/lib/antd-theme.tsx.
+ */
+:root {
+  /* Marca */
+  --cor-primaria: #0b1730;
+  --cor-primaria-clara: #1c3157;
+  --cor-destaque: #1f5fc4;
+  --cor-destaque-escura: #184b9c;
+  --cor-destaque-clara: #7db6ff; /* destaque sobre fundo escuro */
+
+  /* Tons calculados a partir do destaque */
+  --cor-destaque-suave: color-mix(in srgb, var(--cor-destaque) 12%, transparent);
+  --cor-destaque-media: color-mix(in srgb, var(--cor-destaque) 24%, transparent);
+  --cor-borda-destaque: color-mix(in srgb, var(--cor-destaque) 18%, transparent);
+
+  /* Textos */
+  --cor-texto-principal: #14233f;
+  --cor-texto-secundario: #595959;
+  --cor-texto-suave: #8c8c8c;
+  --cor-texto-claro: #ffffff;
+  --cor-texto-claro-suave: rgba(255, 255, 255, 0.7);
+
+  /* Fundos */
+  --cor-fundo-pagina: #f2f2f2;
+  --cor-fundo-claro: #f5f7fa;
+  --cor-fundo-suave: #fafafa;
+  --cor-fundo-card: #ffffff;
+  --cor-fundo-escuro: #212529; /* cabeçalho e rodapé */
+  --cor-fundo-video: #000000;
+  --cor-sobreposicao: rgba(0, 0, 0, 0.35);
+  --cor-sobreposicao-forte: rgba(0, 0, 0, 0.55);
+
+  /* Bordas */
+  --cor-borda: var(--cor-destaque-clara);
+  --cor-borda-suave: #f0f0f0;
+  --cor-borda-escura: #343a40;
+
+  /* Situações: não seguem a marca */
+  --cor-sucesso: #52c41a;
+  --cor-sucesso-fundo: #f6ffed;
+  --cor-sucesso-borda: #b7eb8f;
+  --cor-erro: #f5222d;
+  --cor-erro-fundo: #fff1f0;
+  --cor-erro-borda: #ffa39e;
+
+  /* Cantos */
+  --raio-borda-padrao: 4px;
+  --raio-borda-medio: 8px;
+  --raio-borda-grande: 16px;
+  --raio-borda-extra: 24px;
+  --raio-borda-pilula: 999px;
+
+  /* Sombras */
+  --sombra-padrao: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --sombra-suave: 0 10px 24px rgba(0, 0, 0, 0.05);
+  --sombra-elevada: 0 18px 32px rgba(0, 0, 0, 0.1);
+}

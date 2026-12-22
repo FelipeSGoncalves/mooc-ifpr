@@ -8,20 +8,20 @@
 }
 
 .card {
-  background-color: #fff;
-  border-radius: 8px;
+  background-color: var(--cor-fundo-card);
+  border-radius: var(--raio-borda-medio);
   padding: 20px;
   display: flex;
   align-items: center;
   gap: 16px;
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--cor-borda-suave);
   height: 100%;
 }
 
 .cardIcon {
   font-size: 28px;
   color: var(--cor-primaria);
-  background-color: #e6f7ff;
+  background-color: var(--cor-destaque-suave);
   border-radius: 50%;
   width: 50px;
   height: 50px;
@@ -36,14 +36,14 @@
 }
 
 .cardTitle {
-  color: #8c8c8c;
+  color: var(--cor-texto-suave);
   margin-bottom: 4px;
 }
 
 .cardValue {
   font-size: 24px;
   font-weight: 700;
-  color: #262626;
+  color: var(--cor-texto-principal);
   line-height: 1.2;
 }
 

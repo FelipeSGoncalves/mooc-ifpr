@@ -74,7 +74,7 @@ export default function ValidarCertificadoPorLink() {
         ) : result && result.isValid ? (
           <div className={styles.result}>
              <div className={`${styles.status} ${styles.valid}`}>
-                <Title level={4} style={{ margin: 0, color: '#52c41a' }}>
+                <Title level={4} style={{ margin: 0, color: 'var(--cor-sucesso)' }}>
                   <CheckCircleFilled /> Certificado Válido e Autêntico
                 </Title>
              </div>

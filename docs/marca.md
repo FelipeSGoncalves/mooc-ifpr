@@ -1,16 +1,20 @@
 # Marca da plataforma
 
-O nome padrão é **Grallia**, de gralha-azul, a ave símbolo do Paraná. O símbolo atual é provisório.
+O nome padrão é **Grallia**, de gralha-azul, a ave símbolo do Paraná.
 
-Toda a marca fica em dois pontos:
+A marca fica nestes pontos:
 
 | O quê | Onde |
 |---|---|
 | Nome e descrição | `BRAND_NAME` e `BRAND_DESCRIPTION`, no `.env` da raiz |
 | Símbolo (site, ícone da aba e certificado) | `frontend/public/marca/simbolo.png`, quadrado, de preferência com 512 × 512 px |
 | Imagem dos cursos sem foto | `frontend/public/marca/capa-padrao.jpg`, 1280 × 720 px |
+| Cores, cantos e sombras do site | `frontend/src/app/variaveis.css` |
+| Moldura do certificado | `backend/src/main/resources/templates/certificado-template.pdf` |
 
 Para trocar, edite o `.env`, substitua as imagens mantendo os nomes dos arquivos e rode `docker compose up --build -d`. O nome entra no site durante o build, então só reiniciar não basta.
+
+As telas usam as variáveis de `variaveis.css`, sem cores fixas. Ao mudar `--cor-destaque`, mude também a constante `destaque` em `frontend/src/lib/antd-theme.tsx`: o Ant Design calcula tons a partir dela e não aceita variável CSS nesse ponto. O verde e o vermelho de sucesso e erro não seguem a marca.
 
 O endereço do código-fonte no rodapé vem de `SOURCE_URL`. A licença AGPL-3.0 exige que quem oferece uma versão modificada pela rede dê acesso ao código dela, então aponte para a sua versão se modificar o sistema.
 

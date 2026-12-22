@@ -8,8 +8,8 @@
 .filterBar {
   margin-bottom: 24px;
   padding: 20px;
-  background-color: #fafafa;
-  border: 1px solid #f0f0f0;
+  background-color: var(--cor-fundo-suave);
+  border: 1px solid var(--cor-borda-suave);
   border-radius: var(--raio-borda-padrao);
 }
 
@@ -22,7 +22,7 @@
 
 .courseCard {
   transition: all 0.3s ease;
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--cor-borda-suave);
 }
 
 .courseCard:hover {
@@ -40,7 +40,7 @@
 
 .cardFooter {
   margin-top: 16px;
-  color: #8c8c8c;
+  color: var(--cor-texto-suave);
   display: flex;
   align-items: center;
   gap: 8px;

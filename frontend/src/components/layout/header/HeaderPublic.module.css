@@ -4,7 +4,7 @@
   z-index: 100;
   width: 100%;
   /* A cor de fundo agora vem do antd-theme.tsx */
-  border-bottom: 1px solid #343a40; /* Borda sutil um pouco mais clara */
+  border-bottom: 1px solid var(--cor-borda-escura);
   height: 80px;
   padding: 0;
   display: flex;
@@ -35,7 +35,7 @@
 }
 
 .navLink {
-  color: rgba(255, 255, 255, 0.7); /* LETRA BRANCA com transparência */
+  color: var(--cor-texto-claro-suave); /* LETRA BRANCA com transparência */
   font-weight: 500;
   padding: 8px 4px;
   transition: color 0.3s ease;
@@ -51,16 +51,16 @@
   left: 0;
   width: 0;
   height: 2px;
-  background-color: var(--cor-destaque);
+  background-color: var(--cor-destaque-clara);
   transition: width 0.3s ease;
 }
 
 .navLink:hover {
-  color: #fff; /* LETRA BRANCA */
+  color: var(--cor-texto-claro);
 }
 
 .navLink.active {
-  color: #fff; /* LETRA BRANCA */
+  color: var(--cor-texto-claro);
 }
 
 .navLink.active::after,
@@ -89,29 +89,29 @@
   background: transparent;
   font-size: 24px;
   cursor: pointer;
-  color: #fff; /* LETRA BRANCA */
+  color: var(--cor-texto-claro);
 }
 
 /* Ajustes no menu mobile para fundo escuro */
 .drawer :global(.ant-drawer-header) {
-    background-color: #212529;
+    background-color: var(--cor-fundo-escuro);
 }
 .drawer :global(.ant-drawer-body) {
-  background-color: #212529;
+  background-color: var(--cor-fundo-escuro);
 }
 .drawer :global(.ant-drawer-header-title) .ant-drawer-close {
-  color: #fff;
+  color: var(--cor-texto-claro);
 }
 .drawerNav {
   display: flex;
   flex-direction: column;
 }
 .drawerLink {
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--cor-texto-claro-suave);
   font-size: 18px;
   padding: 16px 0;
   text-decoration: none;
-  border-bottom: 1px solid #343a40;
+  border-bottom: 1px solid var(--cor-borda-escura);
 }
 .drawerButtons {
   margin-top: auto;

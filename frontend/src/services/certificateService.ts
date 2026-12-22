@@ -1,7 +1,6 @@
 // src/services/certificateService.ts
 
 import { API_BASE_URL, ApiError, apiRequest } from "./api";
-import { parseCookies } from "nookies";
 
 // Interface para a resposta da validação
 export interface ValidationResponse {
@@ -21,16 +20,11 @@ export interface ValidationResponse {
  */
 export async function generateCertificate(enrollmentId: number) {
   // ... (código existente, sem alterações)
-  const token = parseCookies().jwt_token;
-  if (!token) {
-    throw new ApiError("Usuário não autenticado", 401);
-  }
-
   const response = await fetch(`${API_BASE_URL}/certificates/generate`, {
     method: "POST",
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({ enrollmentId }),
   });

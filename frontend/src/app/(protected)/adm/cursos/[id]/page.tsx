@@ -12,7 +12,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { deleteLesson } from "@/services/lessonService";
 import styles from "./ApresentacaoCursoPage.module.css";
-import { parseCookies } from 'nookies';
 
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
@@ -112,11 +111,6 @@ export default function ApresentacaoCursoPage() {
   };
   
   const handleSaveChanges = async () => {
-    const token = parseCookies().jwt_token;
-    if (!token) {
-        message.error("Autenticação necessária.");
-        return;
-    }
     
     const reorderPayload = {
         aulas: lessons.map(lesson => ({ id: lesson.id, ordemAula: lesson.ordemAula }))
@@ -125,7 +119,6 @@ export default function ApresentacaoCursoPage() {
     try {
         await apiRequest(`/courses/${id}/lessons/reorder`, {
             method: 'PATCH',
-            headers: { Authorization: `Bearer ${token}` },
             body: JSON.stringify(reorderPayload)
         });
         message.success("Ordem das aulas salva com sucesso!");

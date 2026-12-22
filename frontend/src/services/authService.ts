@@ -1,5 +1,4 @@
-import { apiRequest, ApiError } from "./api";
-import { destroyCookie } from 'nookies';
+import { apiRequest } from "./api";
 
 export interface LoginPayload {
   email: string;
@@ -14,50 +13,30 @@ export interface RegisterPayload {
   password: string;
 }
 
-interface LoginResponseShape {
-  access_token?: string;
-  token?: string;
-  data?: LoginResponseShape;
-  [key: string]: unknown;
+export interface SessionUser {
+  id: number;
+  fullName: string;
+  role: "ADMIN" | "STUDENT";
 }
 
-function extractToken(data: LoginResponseShape | null | undefined): string | null {
-  if (!data || typeof data !== "object") {
-    return null;
-  }
-
-  if (typeof data.access_token === "string" && data.access_token.length > 0) {
-    return data.access_token;
-  }
-
-  if (typeof data.token === "string" && data.token.length > 0) {
-    return data.token;
-  }
-
-  if (data.data && typeof data.data === "object") {
-    return extractToken(data.data as LoginResponseShape);
-  }
-
-  return null;
-}
-
-export async function login(payload: LoginPayload) {
-  const data = await apiRequest<LoginResponseShape>("/auth/login", {
+/**
+ * Faz o login. O token fica em um cookie httpOnly gravado pelo backend.
+ */
+export async function login(payload: LoginPayload): Promise<SessionUser> {
+  const data = await apiRequest<{ user: SessionUser }>("/auth/login", {
     method: "POST",
     body: JSON.stringify(payload),
   });
 
-  const token = extractToken(data);
+  return data.user;
+}
 
-  if (!token) {
-    throw new ApiError(
-      "Token de autenticação não encontrado na resposta do servidor.",
-      500,
-      data
-    );
-  }
-
-  return { token, data };
+/**
+ * Busca o usuário da sessão atual, ou null se não houver sessão válida.
+ */
+export async function getSession(): Promise<SessionUser | null> {
+  const data = await apiRequest<SessionUser | "">("/auth/session");
+  return data || null;
 }
 
 export async function registerUser(payload: RegisterPayload) {
@@ -67,14 +46,8 @@ export async function registerUser(payload: RegisterPayload) {
   });
 }
 
-
-
-export function logout() {
-  // Remove o cookie de autenticação
-  destroyCookie(null, 'jwt_token', { path: '/' });
-  
-  // Opcional: Limpar qualquer outro cache do lado do cliente se necessário
-  
-  // Redireciona para a página de login
-  window.location.href = '/auth/login';
+export async function logout() {
+  // Só o backend consegue apagar o cookie httpOnly
+  await apiRequest<void>("/auth/logout", { method: "POST" });
+  window.location.href = "/auth/login";
 }

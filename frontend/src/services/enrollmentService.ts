@@ -1,5 +1,4 @@
-import { parseCookies } from "nookies";
-import { apiRequest, ApiError } from "./api";
+import { apiRequest } from "./api";
 import type { PaginatedResponse } from "./courseService";
 
 // Adicionando a nova função getMyCourses
@@ -39,19 +38,12 @@ export async function getCoursesWithCertificateStatus(
   status?: 'aprovado' | 'reprovado' | 'analise',
   direction: "asc" | "desc" = "desc"
 ) {
-  const token = parseCookies().jwt_token;
-  if (!token) {
-    throw new ApiError("Usuário não autenticado", 401);
-  }
-
   const params = new URLSearchParams();
   if (status) params.append("status", status);
   params.append("direction", direction);
   params.append("size", "100");
 
-  return apiRequest<PaginatedResponse<CompletedCourse>>(`/enrollments/courses-with-certificate-status?${params.toString()}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  return apiRequest<PaginatedResponse<CompletedCourse>>(`/enrollments/courses-with-certificate-status?${params.toString()}`);
 }
 
 export async function getMyCourses(
@@ -59,11 +51,6 @@ export async function getMyCourses(
   completed?: boolean | null,
   direction: "asc" | "desc" = "desc"
 ) {
-  const token = parseCookies().jwt_token;
-  if (!token) {
-    throw new ApiError("Usuário não autenticado", 401);
-  }
-
   const params = new URLSearchParams();
   if (searchTerm) params.append("nome", searchTerm);
   if (completed !== null && completed !== undefined) {
@@ -73,9 +60,7 @@ export async function getMyCourses(
   params.append("size", "100");
 
   // A interface da resposta paginada é a mesma do courseService
-  return apiRequest<PaginatedResponse<StudentCourseSummary>>(`/enrollments/my-courses?${params.toString()}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  return apiRequest<PaginatedResponse<StudentCourseSummary>>(`/enrollments/my-courses?${params.toString()}`);
 }
 
 
@@ -84,17 +69,11 @@ export async function getMyCourses(
  * @param courseId The ID of the course to enroll in.
  */
 export async function enrollInCourse(courseId: number | string) {
-  const token = parseCookies().jwt_token;
-  if (!token) {
-    throw new ApiError("User not authenticated", 401);
-  }
-
   // Agora tipamos o retorno para aproveitar o ID da matrícula que o back devolve
   return apiRequest<{ id: number; concluido: boolean; criadoEm: string }>(
     "/enrollments", 
     {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify({ cursoId: courseId }),
     }
   );
@@ -105,12 +84,7 @@ export async function enrollInCourse(courseId: number | string) {
  * @param enrollmentId The ID of the enrollment.
  */
 export async function cancelEnrollment(enrollmentId: number | string) {
-  const token = parseCookies().jwt_token;
-  if (!token) {
-    throw new ApiError("User not authenticated", 401);
-  }
   return apiRequest<void>(`/enrollments/${enrollmentId}`, {
     method: "DELETE",
-    headers: { Authorization: `Bearer ${token}` },
   });
 }

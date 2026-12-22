@@ -11,17 +11,24 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class DataSeeder implements CommandLineRunner {
 
+    private static final String TEST_STUDENT_EMAIL = "estudante@mooc.ifpr.edu.br";
+    private static final String TEST_STUDENT_PASSWORD = "senha";
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Value("${admin.initial-password:senha}")
     private String adminInitialPassword;
+
+    @Value("${seed.test-student:false}")
+    private boolean seedTestStudent;
 
     @Override
     public void run(String... args) throws Exception {
@@ -34,8 +41,8 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void seedAdminUser() {
-        // Verificar se já existe um admin
-        if (userRepository.existsByEmailAndUserRole("admin@mooc.ifpr.edu.br", UserRole.ADMIN)) {
+        // Qualquer admin conta: o inicial pode ter trocado de e-mail
+        if (userRepository.existsByUserRole(UserRole.ADMIN)) {
             log.info("Admin user already exists, skipping seed");
             return;
         }
@@ -53,15 +60,21 @@ public class DataSeeder implements CommandLineRunner {
 
         userRepository.save(adminUser);
 
-        log.info("Admin user created successfully:");
-        log.info("Email: admin@mooc.ifpr.edu.br");
-        log.info("Password: senha");
+        log.info("Admin user created: admin@mooc.ifpr.edu.br");
     }
 
     private void seedStudentUser() {
-        // Verificar se já existe o estudante
-        if (userRepository.existsByEmailAndUserRole("estudante@mooc.ifpr.edu.br", UserRole.STUDENT)) {
-            log.info("Student user already exists, skipping seed");
+        Optional<User> existing = userRepository.findByEmail(TEST_STUDENT_EMAIL);
+
+        if (!seedTestStudent) {
+            existing.filter(User::getActive)
+                    .filter(student -> passwordEncoder.matches(TEST_STUDENT_PASSWORD, student.getPassword()))
+                    .ifPresent(this::deactivateTestStudent);
+            return;
+        }
+
+        if (existing.isPresent()) {
+            log.info("Test student already exists, skipping seed");
             return;
         }
 
@@ -69,16 +82,23 @@ public class DataSeeder implements CommandLineRunner {
                 .fullName("Aluno Teste")
                 .cpf("11111111111")
                 .birthDate(LocalDate.of(2000, 6, 15))
-                .email("estudante@mooc.ifpr.edu.br")
-                .password(passwordEncoder.encode("senha"))
+                .email(TEST_STUDENT_EMAIL)
+                .password(passwordEncoder.encode(TEST_STUDENT_PASSWORD))
                 .active(true)
                 .userRole(UserRole.STUDENT)
                 .build();
 
         userRepository.save(studentUser);
 
-        log.info("Student user created successfully:");
-        log.info("Email: estudante@mooc.ifpr.edu.br");
-        log.info("Password: senha");
+        log.info("Test student created: {}", TEST_STUDENT_EMAIL);
+    }
+
+    /**
+     * Versões antigas criavam este aluno em toda instalação, com uma senha que está no código público.
+     */
+    private void deactivateTestStudent(User student) {
+        student.setActive(false);
+        userRepository.save(student);
+        log.warn("Test student {} still had the default password and was deactivated", TEST_STUDENT_EMAIL);
     }
 }

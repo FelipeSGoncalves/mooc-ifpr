@@ -1,30 +1,21 @@
 import { useState } from "react";
 import { login } from "@/services/authService";
 import { ApiError } from "@/services/api";
-import { setCookie } from "nookies";
-import { jwtDecode } from "jwt-decode";
-
-interface DecodedToken {
-  role: "ADMIN" | "STUDENT";
-}
+import { useAuth } from "@/hooks/useAuth";
 
 export function useLogin() {
   const [loading, setLoading] = useState(false);
+  const { setUser } = useAuth();
 
   const authenticate = async (email: string, password: string) => {
     setLoading(true);
     try {
-      const { token } = await login({ email, password });
-      const decoded: DecodedToken = jwtDecode(token);
-
-      setCookie(null, "jwt_token", token, {
-        maxAge: 30 * 24 * 60 * 60,
-        path: "/",
-      });
+      const user = await login({ email, password });
+      setUser(user);
 
       return {
         success: true,
-        role: decoded.role,
+        role: user.role,
         error: null,
       };
     } catch (err: unknown) {

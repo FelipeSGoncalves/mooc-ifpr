@@ -55,6 +55,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/users/register",
                                 "/auth/login",
+                                "/auth/logout",
+                                "/auth/session",
                                 "/h2-console",
                                 "/h2-console/**",
                                 "/swagger-ui/**",

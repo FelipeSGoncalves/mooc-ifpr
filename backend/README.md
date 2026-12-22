@@ -83,13 +83,11 @@ Você pode alternar entre os ambientes clicando no seletor no **canto superior e
 
 ## 👤 Usuários Padrão
 
-O sistema cria automaticamente dois usuários para testes:
-
-**Administrador:**
+**Administrador** (criado quando não existe nenhum):
 - Email: `admin@mooc.ifpr.edu.br`
-- Senha: `senha`
+- Senha: a definida em `ADMIN_INITIAL_PASSWORD` (sem ela, `senha`)
 
-**Aluno:**
+**Aluno de teste** (criado só com `SEED_TEST_STUDENT=true`):
 - Email: `estudante@mooc.ifpr.edu.br`
 - Senha: `senha`
 
@@ -110,6 +108,8 @@ Para acessar endpoints protegidos:
 
 1. Faça login via `POST /mooc/auth/login`
 2. Use o token JWT retornado no header `Authorization: Bearer {token}`
+
+O login também grava o token em um cookie `httpOnly`, que é o que o frontend usa. `GET /mooc/auth/session` devolve o usuário logado e `POST /mooc/auth/logout` encerra a sessão.
 
 > **💡 Dica para usuários do Insomnia**: A collection está configurada para capturar automaticamente o token JWT da resposta de login e armazená-lo na variável global `jwt_token`. Isso significa que você não precisa copiar e colar o token manualmente em cada requisição - todas as requisições protegidas já estão configuradas para usar essa variável automaticamente!
 

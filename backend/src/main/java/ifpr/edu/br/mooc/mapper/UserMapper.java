@@ -28,5 +28,6 @@ public interface UserMapper {
 
     UserListResponse toListResponse(User user);
 
+    @Mapping(target = "role", source = "userRole")
     UserResponse toResponse(User user);
 }

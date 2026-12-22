@@ -1,7 +1,6 @@
 // src/services/courseService.ts
 
-import { apiRequest, ApiError } from "./api";
-import { parseCookies } from "nookies";
+import { apiRequest } from "./api";
 
 // Interface para as Áreas de Conhecimento
 export interface KnowledgeArea {
@@ -40,10 +39,6 @@ export async function getCourses(
   enrolled: boolean | null = null,
   sortBy: string | null = null
 ) {
-  // 1. Captura o Token (CRUCIAL para o Admin ver cursos privados)
-  const cookies = parseCookies();
-  const token = cookies.jwt_token;
-
   const params = new URLSearchParams();
   
   // 2. VOLTAMOS para os nomes em INGLÊS que o seu backend espera
@@ -58,12 +53,7 @@ export async function getCourses(
   params.append("direction", direction);
   params.append("size", "100");
 
-  // 3. Enviamos o cabeçalho Authorization se o token existir
-  return apiRequest<PaginatedResponse<Course>>(`/courses?${params.toString()}`, {
-    headers: {
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
-  });
+  return apiRequest<PaginatedResponse<Course>>(`/courses?${params.toString()}`);
 }
 
 /**
@@ -78,19 +68,11 @@ export async function getKnowledgeAreas() {
  * Faz o upload da thumbnail de um curso.
  */
 export async function uploadCourseThumbnail(courseId: number, thumbnail: File) {
-  const token = parseCookies().jwt_token;
-  if (!token) {
-    throw new ApiError("Usuário não autenticado", 401);
-  }
-
   const formData = new FormData();
   formData.append("thumbnail", thumbnail);
 
   return apiRequest(`/courses/${courseId}/thumbnail`, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
     body: formData,
   });
 }
@@ -141,14 +123,8 @@ export interface CourseUpdatePayload {
 }
 
 export async function patchCourseVisibility(id: number | string, visivel: boolean) {
-  const token = parseCookies().jwt_token;
-  if (!token) {
-      throw new ApiError("Usuário não autenticado", 401);
-  }
-
   return apiRequest<CourseDetails>(`/courses/${id}`, {
       method: 'PATCH',
-      headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify({ visivel }),
   });
 }
@@ -157,27 +133,15 @@ export async function patchCourseVisibility(id: number | string, visivel: boolea
  * Busca os detalhes completos de um único curso.
  */
 export async function getCourseDetails(id: string | number): Promise<CourseDetails> {
-  const token = parseCookies().jwt_token;
-
-  return apiRequest<CourseDetails>(`/courses/${id}`, {
-    headers: {
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
-  });
+  return apiRequest<CourseDetails>(`/courses/${id}`);
 }
 
 /**
  * Atualiza os dados de um curso existente.
  */
 export async function updateCourse(id: string | number, courseData: CourseUpdatePayload) {
-    const token = parseCookies().jwt_token;
-    if (!token) {
-        throw new ApiError("Usuário não autenticado", 401);
-    }
-
     return apiRequest<CourseDetails>(`/courses/${id}`, {
         method: 'PUT',
-        headers: { Authorization: `Bearer ${token}` },
         body: JSON.stringify(courseData),
     });
 }

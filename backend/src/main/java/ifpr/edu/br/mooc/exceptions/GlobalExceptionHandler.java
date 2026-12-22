@@ -178,6 +178,24 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(errorMessage);
     }
 
+    // ==================== 429 TOO MANY REQUESTS ====================
+
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<ErrorMessage> handleTooManyRequests(
+            TooManyRequestsException ex,
+            HttpServletRequest request) {
+
+        log.warn("Too many requests: {}", ex.getMessage());
+
+        ErrorMessage errorMessage = new ErrorMessage(
+                request,
+                HttpStatus.TOO_MANY_REQUESTS,
+                ex.getMessage()
+        );
+
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(errorMessage);
+    }
+
     // ==================== 500 INTERNAL SERVER ERROR ====================
     
     @ExceptionHandler(InternalServerErrorException.class)

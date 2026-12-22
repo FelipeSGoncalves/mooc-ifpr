@@ -125,27 +125,25 @@ public class CourseService {
         CourseWithLessonsResDto.InscricaoInfoDto enrollmentInfo = getEnrollmentInfo(id);
 
         // Buscar progresso das aulas (se houver inscrição)
-        Map<Long, Boolean> completedLessonsMap = new HashMap<>();
+        Map<Long, LessonProgress> progressByLessonId = new HashMap<>();
         if (enrollmentInfo != null && enrollmentInfo.inscricaoId() != null) {
-            List<LessonProgress> progressList = lessonProgressRepository
-                    .findByEnrollmentId(enrollmentInfo.inscricaoId());
-            completedLessonsMap = progressList.stream()
-                    .collect(Collectors.toMap(
-                            LessonProgress::getLessonId,
-                            LessonProgress::getCompleted,
-                            (existing, replacement) -> replacement
-                    ));
+            lessonProgressRepository.findByEnrollmentId(enrollmentInfo.inscricaoId())
+                    .forEach(progress -> progressByLessonId.put(progress.getLessonId(), progress));
         }
 
-        Map<Long, Boolean> finalCompletedMap = completedLessonsMap;
         List<CourseWithLessonsResDto.LessonListResDto> lessonDtos = course.getLessons().stream()
                 .sorted(Comparator.comparing(Lesson::getLessonOrder))
-                .map(lesson -> new CourseWithLessonsResDto.LessonListResDto(
-                        lesson.getId(),
-                        lesson.getTitle(),
-                        lesson.getLessonOrder(),
-                        finalCompletedMap.getOrDefault(lesson.getId(), false)
-                ))
+                .map(lesson -> {
+                    LessonProgress progress = progressByLessonId.get(lesson.getId());
+                    return new CourseWithLessonsResDto.LessonListResDto(
+                            lesson.getId(),
+                            lesson.getTitle(),
+                            lesson.getLessonOrder(),
+                            lesson.getDurationSeconds(),
+                            progress != null && progress.getCompleted(),
+                            progress != null && progress.getWatchedAt() != null
+                    );
+                })
                 .toList();
 
         // Gera URL da thumbnail se existir

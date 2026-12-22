@@ -57,7 +57,7 @@ Aplicação web com:
 | RN01 | RF08 | Somente usuários com perfil Aluno podem se inscrever em cursos (a API exige o perfil `STUDENT`). |
 | RN02 | RF08 | O Aluno só pode se inscrever uma vez em cada curso. |
 | RN03 | RF10, RF11 | O curso só é marcado como concluído depois que todas as aulas forem concluídas. |
-| RN04 | RF10 | A aula é concluída ao atingir no mínimo 80% do tempo de reprodução. |
+| RN04 | RF10 | A aula é concluída ao atingir no mínimo 80% do tempo de reprodução. O servidor confere o tempo assistido e recusa a conclusão antes disso. |
 | RN05 | RF13–RF16 | O certificado só é emitido para cursos 100% concluídos e com solicitação aprovada. |
 | RN06 | RF15 | Cada certificado tem um código único (UUID), que não é reaproveitado. |
 | RN07 | RF01 | O CPF precisa ser válido e único no sistema. |
@@ -70,3 +70,4 @@ Aplicação web com:
 | RN14 | RF12 | O sistema registra a data e hora de inscrição e de conclusão do curso. |
 | RN15 | RF12 | A data de conclusão é gravada uma única vez, quando o curso é concluído, e não pode ser editada. |
 | RN16 | RF09 | Os vídeos das aulas ficam no YouTube, como públicos ou não listados, e sem restrição de direitos autorais. |
+| RN17 | RF11 | Aulas adicionadas depois que o Aluno concluiu o curso não desfazem a conclusão nem invalidam o certificado. |

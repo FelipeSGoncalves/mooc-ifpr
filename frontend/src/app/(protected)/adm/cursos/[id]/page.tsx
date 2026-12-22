@@ -48,7 +48,10 @@ const SortableLesson = ({ lesson, courseId, onDelete }: { lesson: LessonSummary;
             ]}
         >
             {/* ALTERAÇÃO 1: Adicionado lesson.ordemAula antes do título */}
-            <List.Item.Meta title={<Text>{lesson.ordemAula}. {lesson.titulo}</Text>} />
+            <List.Item.Meta
+                title={<Text>{lesson.ordemAula}. {lesson.titulo}</Text>}
+                description={!lesson.duracaoSegundos && "Duração do vídeo não registrada. Abra a edição e salve para registrar."}
+            />
         </List.Item>
     );
 };

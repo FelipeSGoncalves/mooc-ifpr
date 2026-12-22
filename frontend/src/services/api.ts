@@ -1,6 +1,13 @@
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/mooc";
 
+const PROTECTED_PREFIXES = ["/adm", "/aluno"];
+
+export function isProtectedPage(): boolean {
+  return typeof window !== "undefined" &&
+    PROTECTED_PREFIXES.some((prefix) => window.location.pathname.startsWith(prefix));
+}
+
 export class ApiError extends Error {
   status: number;
   details: unknown;
@@ -67,6 +74,11 @@ export async function apiRequest<TResponse>(
         : undefined) ||
       (typeof data === "string" && data.trim().length > 0 ? data : undefined) ||
       "Erro ao realizar requisição.";
+
+    // A sessão venceu com a página aberta
+    if (response.status === 401 && isProtectedPage()) {
+      window.location.href = "/auth/login";
+    }
 
     throw new ApiError(message, response.status, data);
   }

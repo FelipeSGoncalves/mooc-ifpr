@@ -15,6 +15,7 @@ O esquema é criado e versionado pelo Flyway (`backend/src/main/resources/db/mig
 | `progresso_aula` | Progresso do aluno em cada aula |
 | `solicitacao_certificado` | Pedido de emissão de certificado e seu status |
 | `certificado` | Dados congelados do certificado emitido, com hash e assinatura |
+| `configuracao_certificado` | Liga ou desliga a aprovação automática |
 
 ## Detalhes
 
@@ -62,6 +63,7 @@ O esquema é criado e versionado pelo Flyway (`backend/src/main/resources/db/mig
 | descricao | TEXT | NOT NULL | Resumo |
 | miniatura | VARCHAR(255) | | Imagem de capa |
 | url_video | VARCHAR(255) | NOT NULL | Link do YouTube |
+| duracao_segundos | INTEGER | NULL | Duração do vídeo, lida pela prévia quando o administrador salva a aula |
 | ordem_aula | INT | NOT NULL | Posição no curso |
 | criado_em / atualizado_em | TIMESTAMP | | Auditoria |
 
@@ -75,6 +77,8 @@ O esquema é criado e versionado pelo Flyway (`backend/src/main/resources/db/mig
 | data_inscricao | TIMESTAMP | DEFAULT now | Data da inscrição |
 | data_conclusao | TIMESTAMP | NULL | Gravada uma vez, na conclusão (RN15) |
 
+O par `usuario_id` e `curso_id` é único (RN02).
+
 ### progresso_aula
 | Campo | Tipo | Restrições | Descrição |
 |---|---|---|---|
@@ -82,15 +86,20 @@ O esquema é criado e versionado pelo Flyway (`backend/src/main/resources/db/mig
 | inscricao_id | BIGINT | FK → inscricao | Inscrição |
 | aula_id | BIGINT | FK → aula | Aula |
 | concluido | BOOLEAN | DEFAULT FALSE | Aula concluída |
+| segundos_assistidos | INTEGER | NOT NULL, DEFAULT 0 | Tempo assistido aceito pelo servidor |
+| ultimo_registro_em | TIMESTAMP | NULL | Último envio do player |
+| assistida_em | TIMESTAMP | NULL | Quando o aluno atingiu 80% do vídeo |
 | criado_em / atualizado_em | TIMESTAMP | | Auditoria |
 
-O registro é criado na primeira vez que o aluno envia progresso de uma aula e atualizado quando ela é concluída.
+`inscricao_id` e `aula_id` são únicos em conjunto. O registro é criado quando o aluno dá o primeiro play e atualizado a cada 15 segundos de vídeo. O servidor só aceita o tempo que poderia ter passado desde o último envio (até a velocidade 2x) e conclui a aula aos 80%.
+
+Se a aula não tem `duracao_segundos`, o servidor usa a duração informada pelo player do aluno, que é menos confiável. Salvar a aula no painel registra a duração.
 
 ### solicitacao_certificado
 | Campo | Tipo | Restrições | Descrição |
 |---|---|---|---|
 | id | VARCHAR(36) | PK | Código da solicitação |
-| inscricao_id | BIGINT | FK → inscricao | Inscrição concluída |
+| inscricao_id | BIGINT | FK → inscricao, UNIQUE | Inscrição concluída |
 | status | VARCHAR(20) | `analise`, `aprovado`, `reprovado` | Situação |
 | motivo_reprovacao | TEXT | | Justificativa quando reprovado |
 | criado_em / atualizado_em | TIMESTAMP | | Auditoria |
@@ -105,4 +114,11 @@ O registro é criado na primeira vez que o aluno envia progresso de uma aula e a
 | assinatura_digital | VARCHAR(500) | NOT NULL | Assinatura RSA do hash |
 | criado_em | TIMESTAMP | DEFAULT now | Data de emissão |
 
-As colunas acima já consideram as migrations V1 a V7. A chave pública saiu da tabela na V7 e fica só no servidor. Na dúvida, prevalece o SQL.
+### configuracao_certificado
+| Campo | Tipo | Restrições | Descrição |
+|---|---|---|---|
+| id | INTEGER | PK, sempre 1 | Linha única |
+| aprovacao_automatica | BOOLEAN | NOT NULL, DEFAULT FALSE | Aprova as solicitações sem passar pelo administrador |
+| ativada_em / desativada_em | TIMESTAMP | NULL | Última mudança |
+
+As colunas acima já consideram as migrations V1 a V8. A chave pública saiu da tabela na V7 e fica só no servidor. Na dúvida, prevalece o SQL.

@@ -51,7 +51,7 @@ class CertificateFlowTest extends IntegrationTest {
         generate(student)
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_PDF));
-        generate(createUser(UserRole.STUDENT)).andExpect(status().isUnauthorized());
+        generate(createUser(UserRole.STUDENT)).andExpect(status().isForbidden());
     }
 
     @Test
@@ -68,6 +68,17 @@ class CertificateFlowTest extends IntegrationTest {
         completeLesson(student, enrollmentId, lessonId);
 
         generate(student).andExpect(status().isOk());
+    }
+
+    @Test
+    void aprovacaoAutomaticaFicaNoBancoEAprovaPendentes() throws Exception {
+        completeLesson(student, enrollmentId, lessonId);
+        generate(student).andExpect(status().isBadRequest());
+
+        setAutoApprove(true);
+        generate(student).andExpect(status().isOk());
+        assertEquals(Boolean.TRUE,
+                jdbc.queryForObject("SELECT aprovacao_automatica FROM configuracao_certificado", Boolean.class));
     }
 
     @Test

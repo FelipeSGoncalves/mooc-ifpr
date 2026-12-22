@@ -6,6 +6,7 @@ import ifpr.edu.br.mooc.dto.enrollment.EnrollmentRequestDTO;
 import ifpr.edu.br.mooc.dto.enrollment.MyCoursesResDto;
 import ifpr.edu.br.mooc.dto.lessonProgress.LessonProgressResponseDTO;
 import ifpr.edu.br.mooc.dto.lessonProgress.ReqLessonProgressDTO;
+import ifpr.edu.br.mooc.dto.lessonProgress.ReqWatchTimeDTO;
 import ifpr.edu.br.mooc.dto.pageable.PageResponse;
 import org.springframework.http.ResponseEntity;
 
@@ -27,6 +28,12 @@ public interface EnrollmentController {
             Long enrollmentId,
             Long lessonId,
             ReqLessonProgressDTO dto
+    );
+
+    ResponseEntity<LessonProgressResponseDTO> registerWatchTime(
+            Long enrollmentId,
+            Long lessonId,
+            ReqWatchTimeDTO dto
     );
 
     ResponseEntity<PageResponse<CompletedCoursesResDto>> getCoursesWithCertificateStatus(

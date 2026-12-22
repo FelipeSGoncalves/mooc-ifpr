@@ -85,6 +85,8 @@ export interface LessonSummary {
   ordemAula: number;
   miniatura?: string | null;
   concluido?: boolean;
+  assistida?: boolean;
+  duracaoSegundos: number | null;
 }
 
 export interface CourseDetails {

@@ -4,6 +4,7 @@ import ifpr.edu.br.mooc.entity.User;
 import ifpr.edu.br.mooc.entity.enums.UserRole;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.HashMap;
@@ -77,7 +78,7 @@ class AuthFlowTest extends IntegrationTest {
         call(HttpMethod.PATCH, "/users/" + student.getId() + "/status", admin, Map.of("active", false))
                 .andExpect(status().isOk());
 
-        call(HttpMethod.GET, "/users/me", student, null).andExpect(status().isForbidden());
+        call(HttpMethod.GET, "/users/me", student, null).andExpect(status().isUnauthorized());
         call(HttpMethod.GET, "/auth/session", student, null)
                 .andExpect(status().isNoContent())
                 .andExpect(cookie().maxAge("jwt_token", 0));
@@ -93,14 +94,15 @@ class AuthFlowTest extends IntegrationTest {
 
     @Test
     void areaDoAdminRecusaAlunoEVisitante() throws Exception {
-        User student = createUser(UserRole.STUDENT);
+        assertAdminAreaRefuses(createUser(UserRole.STUDENT), HttpStatus.FORBIDDEN);
+        assertAdminAreaRefuses(null, HttpStatus.UNAUTHORIZED);
+    }
 
-        for (User user : new User[]{student, null}) {
-            call(HttpMethod.GET, "/users", user, null).andExpect(status().isForbidden());
-            call(HttpMethod.GET, "/certificate-requests", user, null).andExpect(status().isForbidden());
-            call(HttpMethod.PATCH, "/admin/auto-approve", user, Map.of("enabled", true))
-                    .andExpect(status().isForbidden());
-        }
+    private void assertAdminAreaRefuses(User user, HttpStatus expected) throws Exception {
+        int code = expected.value();
+        call(HttpMethod.GET, "/users", user, null).andExpect(status().is(code));
+        call(HttpMethod.GET, "/certificate-requests", user, null).andExpect(status().is(code));
+        call(HttpMethod.PATCH, "/admin/auto-approve", user, Map.of("enabled", true)).andExpect(status().is(code));
     }
 
     private ResultActions login(String email, String password) throws Exception {

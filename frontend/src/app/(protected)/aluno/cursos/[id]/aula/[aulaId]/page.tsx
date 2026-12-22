@@ -8,10 +8,15 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import VideoPlayer from "@/components/player/VideoPlayer"; 
 import styles from "./page.module.css";
+import { ApiError } from "@/services/api";
 import { getCourseDetails, CourseDetails, LessonSummary } from "@/services/courseService"; 
-import { markLessonProgress, getLessonDetails, LessonDetails } from "@/services/lessonService"; 
+import { markLessonProgress, sendWatchTime, getLessonDetails, LessonDetails } from "@/services/lessonService"; 
 
 const { Title, Paragraph, Text } = Typography;
+
+const REPORT_INTERVAL_MS = 15000;
+// Ao chegar aos 80%, envia logo para a aula concluir sem espera
+const FINAL_REPORT_INTERVAL_MS = 2000;
 
 export default function AulaPage() {
   const { message } = App.useApp();
@@ -25,6 +30,8 @@ export default function AulaPage() {
   const lastProcessedSecondRef = useRef(0);
   
   const totalDurationRef = useRef(0);
+  const lastReportAtRef = useRef(0);
+  const activeLessonRef = useRef("");
   
   const params = useParams();
   const router = useRouter();
@@ -40,6 +47,9 @@ export default function AulaPage() {
 
       secondsWatchedRef.current = 0; 
       lastProcessedSecondRef.current = 0;
+      totalDurationRef.current = 0;
+      lastReportAtRef.current = 0;
+      activeLessonRef.current = aulaId;
       
       setCanMarkAsComplete(false);
 
@@ -52,9 +62,7 @@ export default function AulaPage() {
         const lessonFromCourseList = courseData.aulas?.find(a => a.id.toString() === aulaId);
         const isCompleted = lessonFromCourseList?.concluido || false;
         
-        if (isCompleted) {
-          setCanMarkAsComplete(true);
-        }
+        setCanMarkAsComplete(isCompleted || !!lessonFromCourseList?.assistida);
 
         const completeLessonData = { ...lessonData, concluido: isCompleted };
         
@@ -76,6 +84,14 @@ export default function AulaPage() {
     fetchData();
   }, [aulaId, courseId, message, router]);
 
+  const updateLessonStatus = (lessonId: number, concluido: boolean) => {
+    setCurrentLesson(prev => prev?.id === lessonId ? { ...prev, concluido } : prev);
+    setCourse(prev => prev && {
+      ...prev,
+      aulas: prev.aulas.map(aula => aula.id === lessonId ? { ...aula, concluido } : aula),
+    });
+  };
+
   const handleMarkAsComplete = async () => {
     if (!course?.inscricaoInfo || !currentLesson) return;
 
@@ -86,55 +102,39 @@ export default function AulaPage() {
       
       message.success(`Aula marcada como ${newStatus ? 'concluída' : 'não concluída'}!`);
 
-      const updatedLesson = { ...currentLesson, concluido: newStatus };
-      setCurrentLesson(updatedLesson);
-
-      setCourse(prev => {
-        if (!prev) return null;
-        const updatedAulas = prev.aulas.map(aula => 
-          aula.id === currentLesson.id ? { ...aula, concluido: newStatus } : aula
-        );
-        return { ...prev, aulas: updatedAulas };
-      });
-
-      if (newStatus === false) {
-         const watched = secondsWatchedRef.current;
-         const total = totalDurationRef.current;
-         if (total > 0 && watched >= total * 0.8) {
-            setCanMarkAsComplete(true);
-         } else {
-            setCanMarkAsComplete(false);
-         }
-      }
-
+      updateLessonStatus(currentLesson.id, newStatus);
     } catch (error) {
       console.error("Erro ao atualizar progresso:", error);
-      message.error("Não foi possível atualizar o progresso da aula.");
+      message.error(error instanceof ApiError ? error.message : "Não foi possível atualizar o progresso da aula.");
     }
   };
 
-  const checkAndMarkComplete = () => {
-    if (currentLesson?.concluido) return; 
+  const reportWatchTime = async () => {
+    if (!course?.inscricaoInfo || !currentLesson || canMarkAsComplete) return;
 
+    lastReportAtRef.current = Date.now();
+    try {
+      const progress = await sendWatchTime(
+        course.inscricaoInfo.inscricaoId,
+        currentLesson.id,
+        secondsWatchedRef.current,
+        totalDurationRef.current || undefined
+      );
 
-    const watched = secondsWatchedRef.current;
-    const total = totalDurationRef.current;
-    const percentageRequired = 0.8;
-
-    if (total > 0 && watched >= total * percentageRequired) {
-      if (!canMarkAsComplete) { 
-        console.log(`Atingiu ${Math.round(watched / total * 100)}% (${watched}/${total})! Marcando como concluída...`);
+      // O aluno pode ter trocado de aula enquanto a resposta não chegava
+      if (progress.assistida && activeLessonRef.current === String(currentLesson.id)) {
         setCanMarkAsComplete(true);
-        handleMarkAsComplete();
+        updateLessonStatus(currentLesson.id, progress.concluido);
+        message.success({ key: "aula-concluida", content: "Aula concluída!" });
       }
-    } else {
-        console.log(`Progresso: ${watched} segundos de ${total} (Requerido: ${total * percentageRequired})`);
+    } catch (error) {
+      // O próximo envio leva o total de novo, então uma falha isolada não perde tempo assistido
+      console.error("Erro ao registrar o tempo assistido:", error);
     }
   };
 
   const handleDuration = (duration: number) => {
-    totalDurationRef.current = Math.floor(duration);
-    console.log(`Duração do vídeo: ${totalDurationRef.current} segundos`);
+    if (duration > 0) totalDurationRef.current = Math.floor(duration);
   };
 
 
@@ -167,13 +167,14 @@ export default function AulaPage() {
     }
     
     
-    checkAndMarkComplete();
+    const reachedMinimum = totalDurationRef.current > 0 && secondsWatchedRef.current >= totalDurationRef.current * 0.8;
+    const interval = reachedMinimum ? FINAL_REPORT_INTERVAL_MS : REPORT_INTERVAL_MS;
+    if (Date.now() - lastReportAtRef.current >= interval) {
+      reportWatchTime();
+    }
   };
 
   const handleEnded = () => {
-    console.log("Vídeo terminou. Fazendo verificação final.");
-    
-    
     const totalDuration = totalDurationRef.current;
     if (secondsWatchedRef.current < totalDuration) {
         if (totalDuration - secondsWatchedRef.current <= 2) {
@@ -181,7 +182,7 @@ export default function AulaPage() {
         }
     }
     
-    checkAndMarkComplete();
+    reportWatchTime();
   };
 
   if (loading || !course || !currentLesson) {
@@ -217,8 +218,11 @@ export default function AulaPage() {
                 onLoadedMetadata={(e) => handleDuration((e.currentTarget as HTMLVideoElement).duration)}
                 onTimeUpdate={(e: React.SyntheticEvent<HTMLVideoElement>) => {
                   const video = e.currentTarget as HTMLVideoElement;
+                  handleDuration(video.duration);
                   handleProgress({ playedSeconds: video.currentTime });
                 }}
+                onPlay={reportWatchTime}
+                onPause={reportWatchTime}
                 onEnded={handleEnded}
               />
             ) : (

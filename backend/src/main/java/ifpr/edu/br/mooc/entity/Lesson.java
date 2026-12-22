@@ -47,6 +47,9 @@ public class Lesson {
     @Column(name = "url_video", nullable = false)
     private String videoUrl;
 
+    @Column(name = "duracao_segundos")
+    private Integer durationSeconds;
+
     @Column(name = "ordem_aula", nullable = false)
     private Integer lessonOrder;
 

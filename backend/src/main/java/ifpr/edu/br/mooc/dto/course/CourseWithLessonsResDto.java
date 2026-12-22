@@ -35,7 +35,9 @@ public record CourseWithLessonsResDto(
             Long id,
             String titulo,
             Integer ordemAula,
-            Boolean concluido
+            Integer duracaoSegundos,
+            Boolean concluido,
+            Boolean assistida
     ) {}
 
 }

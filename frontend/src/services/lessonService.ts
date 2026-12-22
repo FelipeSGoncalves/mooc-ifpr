@@ -9,6 +9,7 @@ export interface LessonDetails {
   descricao: string;
   miniatura: string | null;
   urlVideo: string;
+  duracaoSegundos: number | null;
   ordemAula: number;
   curso: {
     id: number;
@@ -21,6 +22,7 @@ export interface LessonUpdatePayload {
     titulo: string;
     descricao: string;
     urlVideo: string;
+    duracaoSegundos?: number;
 }
 
 /**
@@ -50,6 +52,27 @@ export async function markLessonProgress(enrollmentId: number, lessonId: number,
         method: 'POST',
         body: JSON.stringify({ concluido }),
     });
+}
+
+export interface LessonProgress {
+  concluido: boolean;
+  assistida: boolean;
+  segundosAssistidos: number;
+}
+
+/**
+ * Envia o total de segundos assistidos nesta visita. O backend confere o tempo e conclui a aula aos 80%.
+ */
+export async function sendWatchTime(
+  enrollmentId: number,
+  lessonId: number,
+  segundosAssistidos: number,
+  duracaoSegundos?: number
+): Promise<LessonProgress> {
+  return apiRequest<LessonProgress>(`/enrollments/${enrollmentId}/lessons/${lessonId}/watch-time`, {
+    method: 'POST',
+    body: JSON.stringify({ segundosAssistidos, duracaoSegundos }),
+  });
 }
 
 export async function getLessonsByCourse(courseId: string | number): Promise<LessonDetails[]> {

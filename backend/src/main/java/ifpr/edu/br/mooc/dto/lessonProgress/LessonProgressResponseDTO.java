@@ -9,6 +9,8 @@ public record LessonProgressResponseDTO(
         Long inscricaoId,
         Long aulaId,
         Boolean concluido,
+        Boolean assistida,
+        Integer segundosAssistidos,
         LocalDateTime criadoEm,
         LocalDateTime atualizadoEm
 ) {
@@ -18,6 +20,8 @@ public record LessonProgressResponseDTO(
                 lessonProgress.getEnrollment().getId(),
                 lessonProgress.getLesson().getId(),
                 lessonProgress.getCompleted(),
+                lessonProgress.getWatchedAt() != null,
+                lessonProgress.getWatchedSeconds(),
                 lessonProgress.getCreatedAt(),
                 lessonProgress.getUpdatedAt()
         );

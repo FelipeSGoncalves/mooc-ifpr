@@ -231,6 +231,8 @@ public class GlobalExceptionHandler {
                 message = "Email already exists in the system";
             } else if (ex.getMessage().contains("usuario_cpf_key")) {
                 message = "CPF already exists in the system";
+            } else if (ex.getMessage().contains("uk_inscricao_usuario_curso")) {
+                message = "Matrícula já registrada no sistema.";
             }
         }
         

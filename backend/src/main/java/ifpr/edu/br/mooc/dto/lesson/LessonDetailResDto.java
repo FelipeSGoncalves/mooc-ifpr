@@ -8,6 +8,7 @@ public record LessonDetailResDto(
         String titulo,
         String descricao,
         String urlVideo,
+        Integer duracaoSegundos,
         Integer ordemAula,
         CursoInfo curso
 ) {

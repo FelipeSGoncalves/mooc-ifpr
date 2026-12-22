@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
 import styles from "../../../../../criar-aula/CriarAula.module.css"; // Reutilizando o CSS da página de criar aula
 
+import LessonVideoField from "@/components/player/LessonVideoField";
 import { getLessonDetails, updateLesson } from "@/services/lessonService";
 import { ApiError } from "@/services/api";
 
@@ -24,6 +25,7 @@ export default function EditarAulaPage() {
   const { message } = App.useApp();
 
   const [loading, setLoading] = useState(false);
+  const [duration, setDuration] = useState<number>();
   const [pageLoading, setPageLoading] = useState(true);
   
   const courseId = params.id as string;
@@ -40,6 +42,7 @@ export default function EditarAulaPage() {
         setPageLoading(true);
         try {
             const lesson = await getLessonDetails(courseId, lessonId);
+            setDuration(lesson.duracaoSegundos ?? undefined);
             form.setFieldsValue({
                 titulo: lesson.titulo,
                 descricao: lesson.descricao,
@@ -59,7 +62,7 @@ export default function EditarAulaPage() {
   const onFinish = async (values: LessonFormValues) => {
     setLoading(true);
     try {
-      await updateLesson(courseId, lessonId, values);
+      await updateLesson(courseId, lessonId, { ...values, duracaoSegundos: duration });
       message.success("Aula atualizada com sucesso!");
       router.push(`/adm/cursos/${courseId}`);
     } catch (error) {
@@ -96,9 +99,7 @@ export default function EditarAulaPage() {
         <Form.Item name="descricao" label="Descrição da Aula" rules={[{ required: true, message: "Por favor, insira a descrição!" }]}>
           <Input.TextArea rows={4} placeholder="O que será abordado nesta aula?" />
         </Form.Item>
-        <Form.Item name="urlVideo" label="URL do Vídeo (YouTube)" rules={[{ required: true, message: "Por favor, insira a URL do vídeo!" }, { type: 'url', message: 'Por favor, insira uma URL válida!' }]}>
-          <Input placeholder="https://www.youtube.com/watch?v=..." size="large" />
-        </Form.Item>
+        <LessonVideoField duration={duration} onDurationChange={setDuration} />
         <Form.Item>
           <Space>
             <Button type="primary" htmlType="submit" size="large" loading={loading}>

@@ -57,6 +57,10 @@ public class LessonService {
         if (!lesson.getCourseId().equals(courseId))
             throw new NotFoundException("Aula não encontrada.");
 
+        // Vídeo trocado sem a duração nova: a antiga não vale mais
+        if (dto.duracaoSegundos() != null || !lesson.getVideoUrl().equals(dto.urlVideo())) {
+            lesson.setDurationSeconds(dto.duracaoSegundos());
+        }
         mapper.updateLesson(lesson, dto);
 
         Lesson savedLesson = lessonRepository.save(lesson);

@@ -23,6 +23,7 @@ public interface LessonMapper {
     @Mapping(target = "title", source = "titulo")
     @Mapping(target = "description", source = "descricao")
     @Mapping(target = "videoUrl", source = "urlVideo")
+    @Mapping(target = "durationSeconds", source = "duracaoSegundos")
     Lesson toLesson(LessonCreateReqDto dto);
 
     @Mapping(target = "id", ignore = true)
@@ -35,12 +36,14 @@ public interface LessonMapper {
     @Mapping(target = "title", source = "titulo")
     @Mapping(target = "description", source = "descricao")
     @Mapping(target = "videoUrl", source = "urlVideo")
+    @Mapping(target = "durationSeconds", ignore = true)
     void updateLesson(@MappingTarget Lesson lesson, LessonUpdateReqDto dto);
 
     @Mapping(target = "cursoId", source = "courseId")
     @Mapping(target = "titulo", source = "title")
     @Mapping(target = "descricao", source = "description")
     @Mapping(target = "urlVideo", source = "videoUrl")
+    @Mapping(target = "duracaoSegundos", source = "durationSeconds")
     @Mapping(target = "ordemAula", source = "lessonOrder")
     @Mapping(target = "curso.id", source = "course.id")
     @Mapping(target = "curso.nome", source = "course.name")

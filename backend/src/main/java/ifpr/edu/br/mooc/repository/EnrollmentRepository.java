@@ -1,5 +1,6 @@
 package ifpr.edu.br.mooc.repository;
 
+import jakarta.persistence.LockModeType;
 import ifpr.edu.br.mooc.entity.Enrollment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -7,6 +8,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -22,6 +24,13 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long>, J
      * @return true se existe, false caso contrário
      */
     boolean existsByUserIdAndCourseId(Long userId, Long courseId);
+
+    /**
+     * Trava a inscrição até o fim da transação, para que envios de progresso simultâneos sejam tratados um de cada vez
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT e FROM Enrollment e WHERE e.id = :id")
+    Optional<Enrollment> findByIdForUpdate(@Param("id") Long id);
 
     List<Enrollment> findByUserId(Long userId);
 

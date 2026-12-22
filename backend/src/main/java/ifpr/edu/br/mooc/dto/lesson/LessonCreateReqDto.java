@@ -1,6 +1,7 @@
 package ifpr.edu.br.mooc.dto.lesson;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 public record LessonCreateReqDto(
@@ -12,5 +13,8 @@ public record LessonCreateReqDto(
         String descricao,
 
         @NotBlank(message = "{lesson.videoUrl.notblank}")
-        String urlVideo
+        String urlVideo,
+
+        @Positive
+        Integer duracaoSegundos
 ) {}

@@ -1,6 +1,7 @@
 package ifpr.edu.br.mooc.config;
 
 import ifpr.edu.br.mooc.security.JwtAuthenticationFilter;
+import ifpr.edu.br.mooc.security.UnauthenticatedEntryPoint;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -30,6 +31,7 @@ import java.util.Arrays;
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthFilter;
+    private final UnauthenticatedEntryPoint unauthenticatedEntryPoint;
 
     @Value("${frontend.base-url}")
     private String frontendBaseUrl;
@@ -51,6 +53,8 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(unauthenticatedEntryPoint))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/users/register",

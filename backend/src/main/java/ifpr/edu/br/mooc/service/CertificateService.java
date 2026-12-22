@@ -6,7 +6,7 @@ import ifpr.edu.br.mooc.entity.Enrollment;
 import ifpr.edu.br.mooc.entity.enums.CertificateRequestStatus;
 import ifpr.edu.br.mooc.exceptions.base.BadRequestException;
 import ifpr.edu.br.mooc.exceptions.base.NotFoundException;
-import ifpr.edu.br.mooc.exceptions.base.UnauthorizedException;
+import ifpr.edu.br.mooc.exceptions.base.ForbiddenException;
 import ifpr.edu.br.mooc.repository.CertificateRepository;
 import ifpr.edu.br.mooc.repository.CertificateRequestRepository;
 import ifpr.edu.br.mooc.repository.EnrollmentRepository;
@@ -52,7 +52,7 @@ public class CertificateService {
         // 2. Verificar se o usuário atual é o dono da inscrição
         Long currentUserId = currentUserService.getCurrentUserId();
         if (!enrollment.getUserId().equals(currentUserId)) {
-            throw new UnauthorizedException("Você não tem permissão para gerar este certificado");
+            throw new ForbiddenException("Você não tem permissão para gerar este certificado");
         }
 
         // 3. Verificar se o curso foi concluído

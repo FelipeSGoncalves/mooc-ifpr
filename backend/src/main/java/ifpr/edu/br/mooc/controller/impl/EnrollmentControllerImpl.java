@@ -7,6 +7,7 @@ import ifpr.edu.br.mooc.dto.enrollment.EnrollmentRequestDTO;
 import ifpr.edu.br.mooc.dto.enrollment.MyCoursesResDto;
 import ifpr.edu.br.mooc.dto.lessonProgress.LessonProgressResponseDTO;
 import ifpr.edu.br.mooc.dto.lessonProgress.ReqLessonProgressDTO;
+import ifpr.edu.br.mooc.dto.lessonProgress.ReqWatchTimeDTO;
 import ifpr.edu.br.mooc.dto.pageable.PageResponse;
 import ifpr.edu.br.mooc.entity.enums.CertificateRequestStatus;
 import ifpr.edu.br.mooc.exceptions.base.BadRequestException;
@@ -75,6 +76,17 @@ public class EnrollmentControllerImpl implements EnrollmentController {
     ) {
         var response = lessonProgressService.lessonProgress(enrollmentId, lessonId, dto);
         return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @Override
+    @PostMapping("/{enrollmentId}/lessons/{lessonId}/watch-time")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ResponseEntity<LessonProgressResponseDTO> registerWatchTime(
+            @PathVariable Long enrollmentId,
+            @PathVariable Long lessonId,
+            @RequestBody @Valid ReqWatchTimeDTO dto
+    ) {
+        return ResponseEntity.ok(lessonProgressService.registerWatchTime(enrollmentId, lessonId, dto));
     }
 
 

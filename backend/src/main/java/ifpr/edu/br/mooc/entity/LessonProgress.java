@@ -37,6 +37,15 @@ public class LessonProgress {
     @Column(name = "concluido", nullable = false)
     private Boolean completed = false;
 
+    @Column(name = "segundos_assistidos", nullable = false)
+    private Integer watchedSeconds = 0;
+
+    @Column(name = "ultimo_registro_em")
+    private LocalDateTime lastReportAt;
+
+    @Column(name = "assistida_em")
+    private LocalDateTime watchedAt;
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

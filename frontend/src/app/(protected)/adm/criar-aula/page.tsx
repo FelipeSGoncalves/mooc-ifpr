@@ -14,6 +14,7 @@ import {
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import styles from "./CriarAula.module.css";
+import LessonVideoField from "@/components/player/LessonVideoField";
 import { apiRequest, ApiError } from "@/services/api";
 
 const { Title } = Typography;
@@ -32,6 +33,7 @@ function CreateLessonForm() {
   const { message } = App.useApp();
 
   const [loading, setLoading] = useState(false);
+  const [duration, setDuration] = useState<number>();
   const courseId = searchParams.get('courseId');
 
   useEffect(() => {
@@ -48,6 +50,7 @@ function CreateLessonForm() {
       titulo: values.titulo,
       descricao: values.descricao,
       urlVideo: values.urlVideo,
+      duracaoSegundos: duration,
     };
 
     try {
@@ -100,9 +103,7 @@ function CreateLessonForm() {
           <Input.TextArea rows={4} placeholder="O que será abordado nesta aula?" />
         </Form.Item>
 
-        <Form.Item name="urlVideo" label="URL do Vídeo (YouTube)" rules={[{ required: true, message: "Por favor, insira a URL do vídeo!" }, { type: 'url', message: 'Por favor, insira uma URL válida!' }]}>
-          <Input placeholder="https://www.youtube.com/watch?v=..." size="large" />
-        </Form.Item>
+        <LessonVideoField duration={duration} onDurationChange={setDuration} />
 
         <Form.Item>
           <Space>

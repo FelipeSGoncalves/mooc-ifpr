@@ -14,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -42,6 +43,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public abstract class IntegrationTest {
 
     protected static final String PASSWORD = "Senha1234";
+    protected static final int LESSON_SECONDS = 100;
 
     @ServiceConnection
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
@@ -59,6 +61,8 @@ public abstract class IntegrationTest {
     @Autowired
     protected UserRepository userRepository;
     @Autowired
+    protected JdbcTemplate jdbc;
+    @Autowired
     private PasswordEncoder passwordEncoder;
     @Autowired
     private JwtUtils jwtUtils;
@@ -69,7 +73,6 @@ public abstract class IntegrationTest {
         registry.add("jwt.secret", () -> "c2VncmVkby1kZS10ZXN0ZS1jb20tbWFpcy1kZS0zMi1ieXRlcw==");
         registry.add("crypto.keys.storage-path", () -> dir.resolve("keys").toString());
         registry.add("file.storage.base-path", () -> dir.resolve("uploads").toString());
-        registry.add("auto-approve.config-path", () -> dir.resolve("auto-approve.json").toString());
     }
 
     protected User createUser(UserRole role) {
@@ -118,15 +121,20 @@ public abstract class IntegrationTest {
         )).andExpect(status().isCreated())).get("id").asLong();
 
         for (int i = 1; i <= lessons; i++) {
-            call(HttpMethod.POST, "/courses/" + courseId + "/lessons", admin, Map.of(
-                    "titulo", "Aula número " + i,
-                    "descricao", "Descrição",
-                    "urlVideo", "https://www.youtube.com/watch?v=abc"
-            )).andExpect(status().isCreated());
+            addLesson(admin, courseId, "Aula número " + i);
         }
 
         call(HttpMethod.PATCH, "/courses/" + courseId, admin, Map.of("visivel", true)).andExpect(status().isOk());
         return courseId;
+    }
+
+    protected void addLesson(User admin, long courseId, String title) throws Exception {
+        call(HttpMethod.POST, "/courses/" + courseId + "/lessons", admin, Map.of(
+                "titulo", title,
+                "descricao", "Descrição",
+                "urlVideo", "https://www.youtube.com/watch?v=abc",
+                "duracaoSegundos", LESSON_SECONDS
+        )).andExpect(status().isCreated());
     }
 
     protected long enroll(User student, long courseId) throws Exception {
@@ -135,8 +143,30 @@ public abstract class IntegrationTest {
     }
 
     protected void completeLesson(User student, long enrollmentId, long lessonId) throws Exception {
-        call(HttpMethod.POST, "/enrollments/" + enrollmentId + "/lessons/" + lessonId + "/progress",
-                student, Map.of("concluido", true)).andExpect(status().isOk());
+        reportWatchTime(student, enrollmentId, lessonId, 0);
+        letTimePass(enrollmentId, lessonId, LESSON_SECONDS);
+        reportWatchTime(student, enrollmentId, lessonId, LESSON_SECONDS);
+    }
+
+    protected JsonNode reportWatchTime(User student, long enrollmentId, long lessonId, int seconds) throws Exception {
+        return json(call(HttpMethod.POST, "/enrollments/" + enrollmentId + "/lessons/" + lessonId + "/watch-time",
+                student, Map.of("segundosAssistidos", seconds)).andExpect(status().isOk()));
+    }
+
+    protected ResultActions markLesson(User student, long enrollmentId, long lessonId, boolean completed)
+            throws Exception {
+        return call(HttpMethod.POST, "/enrollments/" + enrollmentId + "/lessons/" + lessonId + "/progress",
+                student, Map.of("concluido", completed));
+    }
+
+    /**
+     * Recua o último envio de tempo assistido, para o teste não precisar esperar.
+     */
+    protected void letTimePass(long enrollmentId, long lessonId, int seconds) {
+        jdbc.update("""
+                UPDATE progresso_aula SET ultimo_registro_em = ultimo_registro_em - make_interval(secs => ?)
+                WHERE inscricao_id = ? AND aula_id = ?
+                """, seconds, enrollmentId, lessonId);
     }
 
     protected JsonNode course(User user, long courseId) throws Exception {

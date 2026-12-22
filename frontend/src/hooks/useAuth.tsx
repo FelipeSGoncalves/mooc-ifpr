@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { isProtectedPage } from '@/services/api';
 import { getSession, SessionUser } from '@/services/authService';
 
 interface AuthContextType {
@@ -11,8 +12,6 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType>({ user: null, loading: true, setUser: () => {} });
 
-const PROTECTED_PREFIXES = ['/adm', '/aluno'];
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
@@ -21,7 +20,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     getSession()
       .then((sessionUser) => {
         // Sessão recusada pelo backend (ex.: usuário desativado): ele já apagou o cookie
-        if (!sessionUser && PROTECTED_PREFIXES.some((prefix) => window.location.pathname.startsWith(prefix))) {
+        if (!sessionUser && isProtectedPage()) {
           window.location.href = '/auth/login';
           return;
         }

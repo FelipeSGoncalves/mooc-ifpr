@@ -17,7 +17,7 @@ Aplicação web com:
 | Código | Descrição |
 |---|---|
 | RF01 | O sistema deve permitir o cadastro de alunos com nome completo, CPF, data de nascimento, e-mail e senha. O usuário Administrador não é cadastrado pela interface: ele é criado na inicialização do sistema (*seed*). |
-| RF02 | O Administrador deve manter cursos com: nome, descrição, área de conhecimento, campus de origem, visibilidade, nome do professor, miniatura (*thumbnail*) e carga horária. |
+| RF02 | O Administrador deve manter cursos com: nome, descrição, área de conhecimento, campus de origem (opcional), visibilidade, nome do professor, miniatura (*thumbnail*) e carga horária. |
 | RF03 | O Administrador deve manter aulas com: título, descrição, URL do vídeo e ordem dentro do curso. |
 | RF04 | O sistema deve exibir uma página pública com o catálogo de cursos visíveis. |
 | RF05 | O catálogo deve ter busca por título e filtros por área de conhecimento, popularidade, data de lançamento e carga horária. |

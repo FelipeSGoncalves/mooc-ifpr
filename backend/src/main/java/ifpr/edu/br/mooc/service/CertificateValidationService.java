@@ -97,9 +97,9 @@ public class CertificateValidationService {
 
             pdfDocument.close();
 
-            // Validar se todos os metadados necessários existem
+            // Validar se todos os metadados necessários existem (o campus é opcional)
             if (studentName == null || studentCpf == null || courseName == null || 
-                workload == null || campusName == null || completionDate == null ||
+                workload == null || completionDate == null ||
                 extractedHash == null || signature == null) {
                 
                 log.warn("PDF metadata incomplete or missing");

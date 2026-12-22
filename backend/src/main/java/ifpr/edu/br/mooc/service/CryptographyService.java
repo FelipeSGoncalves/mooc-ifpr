@@ -167,7 +167,7 @@ public class CryptographyService {
     }
 
     /**
-     * Concatena os dados do certificado para gerar o hash
+     * Concatena os dados do certificado para gerar o hash. Sem campus, a posição dele fica vazia
      */
     public String buildCertificateData(
             String studentName,
@@ -182,7 +182,7 @@ public class CryptographyService {
                 studentCpf,
                 courseName,
                 workload,
-                campusName,
+                campusName != null ? campusName : "",
                 completionDate
         );
     }

@@ -16,6 +16,7 @@ O certificado precisa provar duas coisas: que foi emitido pela plataforma (**aut
    ```
    nome_aluno|cpf|nome_curso|carga_horaria|nome_campus|data_conclusao
    ```
+   Sem campus, a posição dele fica vazia (`...|40||22/12/2026`).
 4. Calcula o **SHA-256** dessa string (resultado em Base64).
 5. **Assina** o hash com a chave privada (`SHA256withRSA`).
 6. Grava os dados, o hash e a assinatura na tabela `certificado`, com um código único (UUID).
@@ -23,7 +24,7 @@ O certificado precisa provar duas coisas: que foi emitido pela plataforma (**aut
 
 ## O que vai no PDF
 
-**Visível na página:** nome do aluno, CPF, curso, carga horária, data de conclusão, campus e um **QR Code** que leva à página de verificação com o código do certificado.
+**Visível na página:** nome do aluno, CPF, curso, carga horária, data de conclusão, campus (se o curso tiver) e um **QR Code** que leva à página de verificação com o código do certificado.
 
 **Metadados do documento:** gravados no dicionário *Info* do PDF, em campos personalizados (`PdfDocumentInfo.setMoreInfo`). Eles não aparecem na página, mas podem ser vistos em *Propriedades do documento* do leitor de PDF:
 
@@ -31,7 +32,7 @@ O certificado precisa provar duas coisas: que foi emitido pela plataforma (**aut
 |---|---|
 | CertificateId | Código único |
 | StudentName, StudentCpf | Aluno |
-| CourseName, Workload, CampusName | Curso |
+| CourseName, Workload, CampusName | Curso. `CampusName` só existe se o curso tiver campus |
 | CompletionDate | Data de conclusão |
 | Algorithm | `SHA256withRSA` |
 | Hash | SHA-256 da string canônica |

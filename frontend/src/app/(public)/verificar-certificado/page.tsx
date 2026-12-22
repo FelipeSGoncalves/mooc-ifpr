@@ -105,7 +105,7 @@ export default function VerificarCertificado() {
           <Descriptions.Item label="Aluno">{validationResult.studentName}</Descriptions.Item>
           <Descriptions.Item label="Curso">{validationResult.courseName}</Descriptions.Item>
           <Descriptions.Item label="Carga Horária">{validationResult.workload} horas</Descriptions.Item>
-          <Descriptions.Item label="Campus">{validationResult.campusName}</Descriptions.Item>
+          {validationResult.campusName && <Descriptions.Item label="Campus">{validationResult.campusName}</Descriptions.Item>}
           <Descriptions.Item label="Data de Conclusão">
             {dayjs(validationResult.completionDate).format("DD/MM/YYYY")}
           </Descriptions.Item>

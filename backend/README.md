@@ -93,11 +93,11 @@ Você pode alternar entre os ambientes clicando no seletor no **canto superior e
 ## 👤 Usuários Padrão
 
 **Administrador** (criado quando não existe nenhum):
-- Email: `admin@mooc.ifpr.edu.br`
+- Email: o definido em `ADMIN_INITIAL_EMAIL` (sem ele, `admin@grallia.local`)
 - Senha: a definida em `ADMIN_INITIAL_PASSWORD` (sem ela, `senha`)
 
 **Aluno de teste** (criado só com `SEED_TEST_STUDENT=true`):
-- Email: `estudante@mooc.ifpr.edu.br`
+- Email: `estudante@grallia.local`
 - Senha: `senha`
 
 ## 📁 Estrutura de Dados

@@ -62,7 +62,7 @@ collection:
           mimeType: application/json
           text: |-
             {
-            	"email": "estudante@mooc.ifpr.edu.br",
+            	"email": "estudante@grallia.local",
             	"password": "senha"
             }
         headers:
@@ -142,7 +142,7 @@ collection:
           mimeType: application/json
           text: |-
             {
-            	"email": "estudante@mooc.ifpr.edu.br",
+            	"email": "estudante@grallia.local",
             	"password": "senha"
             }
         headers:
@@ -229,7 +229,7 @@ collection:
             	"fullName": "Matheus Laurentino Alves",
             	"cpf": "67171046001",
             	"birthDate": "2003-11-29",
-            	"email": "estudante@mooc.ifpr.edu.br"
+            	"email": "estudante@grallia.local"
             }
         headers:
           - name: Content-Type

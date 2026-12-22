@@ -137,6 +137,45 @@ class CertificateFlowTest extends IntegrationTest {
     }
 
     @Test
+    void certificadoSemCampusPassaNasDuasVerificacoes() throws Exception {
+        jdbc.update("UPDATE curso SET campus_id = NULL WHERE id = (SELECT curso_id FROM inscricao WHERE id = ?)",
+                enrollmentId);
+        completeLesson(student, enrollmentId, lessonId);
+        updateRequest("aprovado", null);
+
+        byte[] pdf = generate(student).andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+
+        try (PdfDocument document = new PdfDocument(new PdfReader(new ByteArrayInputStream(pdf)))) {
+            String text = PdfTextExtractor.getTextFromPage(document.getFirstPage());
+            assertFalse(text.contains("CAMPUS"), text);
+            assertFalse(text.toLowerCase().contains("null"), text);
+        }
+        validatePdf(pdf).andExpect(jsonPath("$.isValid").value(true)).andExpect(jsonPath("$.campusName").doesNotExist());
+        validatePdf(withInfo(pdf, "CampusName", "Campus falso")).andExpect(jsonPath("$.isValid").value(false));
+        call(HttpMethod.GET, "/certificates/validate/code/" + readInfo(pdf, "CertificateId"), null, null)
+                .andExpect(jsonPath("$.isValid").value(true))
+                .andExpect(jsonPath("$.campusName").doesNotExist());
+        for (String path : new String[]{"/enrollments/my-courses", "/enrollments/courses-with-certificate-status"}) {
+            call(HttpMethod.GET, path, student, null).andExpect(status().isOk());
+        }
+    }
+
+    @Test
+    void tirarOCampusNaoInvalidaCertificadoJaEmitido() throws Exception {
+        completeLesson(student, enrollmentId, lessonId);
+        updateRequest("aprovado", null);
+        byte[] oldPdf = generate(student).andReturn().getResponse().getContentAsByteArray();
+
+        jdbc.update("UPDATE curso SET campus_id = NULL WHERE id = (SELECT curso_id FROM inscricao WHERE id = ?)",
+                enrollmentId);
+        generate(student).andExpect(status().isOk());
+
+        validatePdf(oldPdf).andExpect(jsonPath("$.isValid").value(true));
+        call(HttpMethod.GET, "/certificates/validate/code/" + readInfo(oldPdf, "CertificateId"), null, null)
+                .andExpect(jsonPath("$.isValid").value(true));
+    }
+
+    @Test
     void trocarAMarcaNaoInvalidaCertificadoJaEmitido() throws Exception {
         completeLesson(student, enrollmentId, lessonId);
         updateRequest("aprovado", null);

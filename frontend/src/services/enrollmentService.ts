@@ -16,7 +16,7 @@ export interface StudentCourseSummary {
   miniatura: string | null;
   cargaHoraria: number;
   concluido: boolean;
-  campus: { id: number; nome: string };
+  campus: { id: number; nome: string } | null;
   areaConhecimento: { id: number; nome: string };
 }
 
@@ -29,7 +29,7 @@ export interface CompletedCourse {
   statusCertificado: string;
   statusCertificadoDescricao: string;
   soliciftacaoCertificadoId: string; // Backend envia como 'soliciftacao...'
-  campus: { id: number; nome: string };
+  campus: { id: number; nome: string } | null;
   areaConhecimento: { id: number; nome: string };
 }
 

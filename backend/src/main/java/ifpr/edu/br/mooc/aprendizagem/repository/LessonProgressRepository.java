@@ -1,6 +1,6 @@
-package ifpr.edu.br.mooc.repository;
+package ifpr.edu.br.mooc.aprendizagem.repository;
 
-import ifpr.edu.br.mooc.entity.LessonProgress;
+import ifpr.edu.br.mooc.aprendizagem.entity.LessonProgress;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -15,9 +15,6 @@ public interface LessonProgressRepository extends JpaRepository<LessonProgress, 
 
     @Query("SELECT lp FROM LessonProgress lp WHERE lp.enrollmentId = :enrollmentId")
     List<LessonProgress> findByEnrollmentId(@Param("enrollmentId") Long enrollmentId);
-
-    @Query("SELECT COUNT(lp) FROM LessonProgress lp WHERE lp.enrollmentId = :enrollmentId AND lp.completed = true")
-    Integer countCompletedByEnrollmentId(@Param("enrollmentId") Long enrollmentId);
 
     @Modifying
     @Query("DELETE FROM LessonProgress lp WHERE lp.lessonId = :lessonId")

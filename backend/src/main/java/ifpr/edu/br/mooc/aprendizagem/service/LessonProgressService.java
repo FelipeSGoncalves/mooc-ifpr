@@ -1,18 +1,18 @@
-package ifpr.edu.br.mooc.service;
+package ifpr.edu.br.mooc.aprendizagem.service;
 
 import ifpr.edu.br.mooc.aprendizagem.CourseCompletedEvent;
-import ifpr.edu.br.mooc.dto.lessonProgress.LessonProgressResponseDTO;
-import ifpr.edu.br.mooc.dto.lessonProgress.ReqLessonProgressDTO;
-import ifpr.edu.br.mooc.dto.lessonProgress.ReqWatchTimeDTO;
-import ifpr.edu.br.mooc.entity.Enrollment;
+import ifpr.edu.br.mooc.aprendizagem.Enrollment;
+import ifpr.edu.br.mooc.aprendizagem.dto.LessonProgressResponseDTO;
+import ifpr.edu.br.mooc.aprendizagem.dto.ReqLessonProgressDTO;
+import ifpr.edu.br.mooc.aprendizagem.dto.ReqWatchTimeDTO;
+import ifpr.edu.br.mooc.aprendizagem.entity.LessonProgress;
+import ifpr.edu.br.mooc.aprendizagem.exception.LessonNotBelongsToCourseException;
+import ifpr.edu.br.mooc.aprendizagem.repository.EnrollmentRepository;
+import ifpr.edu.br.mooc.aprendizagem.repository.LessonProgressRepository;
 import ifpr.edu.br.mooc.entity.Lesson;
-import ifpr.edu.br.mooc.entity.LessonProgress;
 import ifpr.edu.br.mooc.exceptions.base.BadRequestException;
 import ifpr.edu.br.mooc.exceptions.base.ForbiddenException;
 import ifpr.edu.br.mooc.exceptions.base.NotFoundException;
-import ifpr.edu.br.mooc.exceptions.lesson.LessonNotBelongsToCourseException;
-import ifpr.edu.br.mooc.repository.EnrollmentRepository;
-import ifpr.edu.br.mooc.repository.LessonProgressRepository;
 import ifpr.edu.br.mooc.repository.LessonRepository;
 import ifpr.edu.br.mooc.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;

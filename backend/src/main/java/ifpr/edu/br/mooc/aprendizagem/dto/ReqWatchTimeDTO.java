@@ -1,4 +1,4 @@
-package ifpr.edu.br.mooc.dto.lessonProgress;
+package ifpr.edu.br.mooc.aprendizagem.dto;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;

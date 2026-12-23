@@ -1,11 +1,10 @@
 package ifpr.edu.br.mooc.service;
 
+import ifpr.edu.br.mooc.catalogo.CourseEnrollments;
 import ifpr.edu.br.mooc.dto.course.*;
 import ifpr.edu.br.mooc.dto.pageable.PageResponse;
 import ifpr.edu.br.mooc.entity.Course;
-import ifpr.edu.br.mooc.entity.Enrollment;
 import ifpr.edu.br.mooc.entity.Lesson;
-import ifpr.edu.br.mooc.entity.LessonProgress;
 import ifpr.edu.br.mooc.exceptions.base.NotFoundException;
 import ifpr.edu.br.mooc.exceptions.base.UnauthorizedException;
 import ifpr.edu.br.mooc.mapper.CourseMapper;
@@ -24,7 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -35,8 +33,7 @@ public class CourseService {
     private final CourseRepository courseRepository;
     private final KnowledgeAreaRepository knowledgeAreaRepository;
     private final CampusRepository campusRepository;
-    private final EnrollmentRepository enrollmentRepository;
-    private final LessonProgressRepository lessonProgressRepository;
+    private final CourseEnrollments courseEnrollments;
     private final LocalFileStorageService fileStorageService;
     private final CourseMapper mapper;
     private final LessonMapper lessonMapper;
@@ -122,29 +119,25 @@ public class CourseService {
         validateCourseAccess(course);
 
         // Buscar informações de inscrição (se o usuário estiver logado)
-        CourseWithLessonsResDto.InscricaoInfoDto enrollmentInfo = getEnrollmentInfo(id);
-
-        // Buscar progresso das aulas (se houver inscrição)
-        Map<Long, LessonProgress> progressByLessonId = new HashMap<>();
-        if (enrollmentInfo != null && enrollmentInfo.inscricaoId() != null) {
-            lessonProgressRepository.findByEnrollmentId(enrollmentInfo.inscricaoId())
-                    .forEach(progress -> progressByLessonId.put(progress.getLessonId(), progress));
-        }
+        Optional<CourseEnrollments.Progress> progress = getProgress(id);
+        Set<Long> completedLessonIds = progress.map(CourseEnrollments.Progress::completedLessonIds).orElse(Set.of());
+        Set<Long> watchedLessonIds = progress.map(CourseEnrollments.Progress::watchedLessonIds).orElse(Set.of());
 
         List<CourseWithLessonsResDto.LessonListResDto> lessonDtos = course.getLessons().stream()
                 .sorted(Comparator.comparing(Lesson::getLessonOrder))
-                .map(lesson -> {
-                    LessonProgress progress = progressByLessonId.get(lesson.getId());
-                    return new CourseWithLessonsResDto.LessonListResDto(
-                            lesson.getId(),
-                            lesson.getTitle(),
-                            lesson.getLessonOrder(),
-                            lesson.getDurationSeconds(),
-                            progress != null && progress.getCompleted(),
-                            progress != null && progress.getWatchedAt() != null
-                    );
-                })
+                .map(lesson -> new CourseWithLessonsResDto.LessonListResDto(
+                        lesson.getId(),
+                        lesson.getTitle(),
+                        lesson.getLessonOrder(),
+                        lesson.getDurationSeconds(),
+                        completedLessonIds.contains(lesson.getId()),
+                        watchedLessonIds.contains(lesson.getId())
+                ))
                 .toList();
+
+        CourseWithLessonsResDto.InscricaoInfoDto enrollmentInfo = progress
+                .map(info -> toEnrollmentInfo(info, lessonDtos.size()))
+                .orElse(null);
 
         // Gera URL da thumbnail se existir
         String thumbnailUrl = course.getThumbnail() != null ? generateThumbnailUrl(id) : null;
@@ -163,6 +156,9 @@ public class CourseService {
             Long userId,
             Pageable pageable
     ) {
+        Map<Long, Long> enrollmentsByCourseId = userId != null
+                ? courseEnrollments.findEnrollmentIdsByCourse(userId)
+                : Map.of();
         Page<Course> coursesPage;
 
         // Verificar se a ordenação é por popularidade
@@ -183,11 +179,10 @@ public class CourseService {
             );
         } else {
             // Usar specification normal
-            var spec = new CourseSpecification(name, visible, knowledgeAreaId, campusId, enrolled, isAdmin, userId);
+            var spec = new CourseSpecification(name, visible, knowledgeAreaId, campusId, enrolled, isAdmin,
+                    userId != null ? enrollmentsByCourseId.keySet() : null);
             coursesPage = courseRepository.findAll(spec, pageable);
         }
-
-        Map<Long, Long> enrollmentsByCourseId = getEnrollmentsByCourseId();
 
         List<CourseListResDto> content = coursesPage.getContent().stream()
                 .map(course -> {
@@ -218,21 +213,6 @@ public class CourseService {
         return fileStorageService.loadCourseThumbnail(course.getThumbnail());
     }
 
-    private Map<Long, Long> getEnrollmentsByCourseId() {
-        try {
-            Long userId = currentUserService.getCurrentUserId();
-            List<Enrollment> enrollments = enrollmentRepository.findByUserId(userId);
-            return enrollments.stream()
-                    .collect(Collectors.toMap(
-                            Enrollment::getCourseId,
-                            Enrollment::getId,
-                            (existing, replacement) -> existing
-                    ));
-        } catch (Exception e) {
-            return Map.of();
-        }
-    }
-
     /**
      * Valida se o usuário tem permissão para acessar um curso invisível
      */
@@ -253,10 +233,7 @@ public class CourseService {
             }
 
             // Verificar se o aluno está inscrito no curso
-            Optional<Enrollment> enrollmentOpt = enrollmentRepository
-                    .findByUserIdAndCourseId(userId, course.getId());
-
-            if (enrollmentOpt.isEmpty()) {
+            if (!courseEnrollments.isEnrolled(userId, course.getId())) {
                 // Usuário logado mas não inscrito em curso invisível
                 throw new NotFoundException("Curso não encontrado.");
             }
@@ -269,34 +246,28 @@ public class CourseService {
         }
     }
 
-    private CourseWithLessonsResDto.InscricaoInfoDto getEnrollmentInfo(Long courseId) {
+    private Optional<CourseEnrollments.Progress> getProgress(Long courseId) {
         try {
-            Long userId = currentUserService.getCurrentUserId();
-            Optional<Enrollment> enrollmentOpt = enrollmentRepository
-                    .findByUserIdAndCourseId(userId, courseId);
-
-            if (enrollmentOpt.isEmpty()) {
-                return null;
-            }
-
-            Enrollment enrollment = enrollmentOpt.get();
-            Integer totalLessons = courseRepository.countLessonsByCourseId(courseId);
-            Integer completedLessons = lessonProgressRepository
-                    .countCompletedByEnrollmentId(enrollment.getId());
-
-            return new CourseWithLessonsResDto.InscricaoInfoDto(
-                    enrollment.getId(),
-                    true,
-                    enrollment.getCompleted(),
-                    enrollment.getCreatedAt(),
-                    enrollment.getCompletedAt(),
-                    totalLessons,
-                    completedLessons
-            );
+            return courseEnrollments.findProgress(currentUserService.getCurrentUserId(), courseId);
         } catch (Exception e) {
             // Usuário não logado ou erro ao buscar
-            return null;
+            return Optional.empty();
         }
+    }
+
+    private CourseWithLessonsResDto.InscricaoInfoDto toEnrollmentInfo(
+            CourseEnrollments.Progress progress,
+            int totalLessons
+    ) {
+        return new CourseWithLessonsResDto.InscricaoInfoDto(
+                progress.enrollmentId(),
+                true,
+                progress.completed(),
+                progress.enrolledAt(),
+                progress.completedAt(),
+                totalLessons,
+                progress.completedLessonIds().size()
+        );
     }
 
     /**

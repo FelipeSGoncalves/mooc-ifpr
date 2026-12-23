@@ -1,6 +1,6 @@
 package ifpr.edu.br.mooc.certificados.entity;
 
-import ifpr.edu.br.mooc.entity.Enrollment;
+import ifpr.edu.br.mooc.aprendizagem.Enrollment;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

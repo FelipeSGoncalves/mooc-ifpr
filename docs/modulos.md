@@ -5,8 +5,8 @@ O backend é uma única aplicação, com um único banco, e está sendo dividido
 | Módulo | Responsável por | Pode usar | Estado |
 |---|---|---|---|
 | `certificados` | Solicitação, assinatura, PDF e verificação | `aprendizagem`, `catalogo`, `usuarios` | Pronto |
-| `aprendizagem` | Inscrição, progresso e conclusão | `catalogo`, `usuarios` | Só o evento de conclusão |
-| `catalogo` | Cursos, aulas, áreas e campi | `usuarios` | A fazer |
+| `aprendizagem` | Inscrição, progresso e conclusão | `catalogo`, `usuarios` | Pronto |
+| `catalogo` | Cursos, aulas, áreas e campi | `usuarios` | Só o contrato com a aprendizagem |
 | `usuarios` | Contas, login e perfis | Nenhum | A fazer |
 | `notificacoes` | E-mails | Só reage a eventos | A fazer |
 
@@ -16,7 +16,15 @@ O backend é uma única aplicação, com um único banco, e está sendo dividido
 - Não pode haver círculo: se `certificados` usa `aprendizagem`, `aprendizagem` não usa `certificados`.
 - Para avisar um módulo que não pode usar, publique um evento.
 
-O teste `ModulesTest` confere as regras com o [Spring Modulith](https://docs.spring.io/spring-modulith/reference/2.1/verification.html) e falha se alguma for quebrada. O Modulith só enxerga os pacotes que já são módulos. Por isso, um segundo teste garante que o resto do código não use `certificados`.
+O teste `ModulesTest` confere as regras com o [Spring Modulith](https://docs.spring.io/spring-modulith/reference/2.1/verification.html) e falha se alguma for quebrada. O Modulith só enxerga os pacotes que já são módulos. Por isso, um segundo teste garante que o resto do código não use os módulos prontos.
+
+## Inscrições vistas de fora
+
+- **Outros módulos** consultam as inscrições por `EnrollmentLookup`. Só `aprendizagem` altera uma inscrição.
+- **O catálogo** mostra a inscrição e o progresso do aluno em cada curso, mas não pode usar `aprendizagem`. Por isso, ele define a interface `CourseEnrollments`, e `aprendizagem` a implementa.
+- **Ao excluir uma aula**, `LessonService` publica `LessonDeletedEvent`, e `aprendizagem` apaga o progresso dela na mesma transação.
+
+Falta resolver no módulo `catalogo`: a lista de cursos por popularidade (`CourseRepository.findAllByPopularity`) ainda lê a tabela `inscricao` direto no SQL. O `ModulesTest` não enxerga consultas SQL.
 
 ## Conclusão do curso e certificado
 

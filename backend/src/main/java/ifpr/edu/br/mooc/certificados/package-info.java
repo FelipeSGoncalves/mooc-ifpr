@@ -3,7 +3,7 @@
  * <p>
  * Nenhum outro pacote usa este módulo: ele reage aos eventos da aprendizagem. Regras em docs/modulos.md.
  */
-@ApplicationModule(displayName = "Certificados")
+@ApplicationModule(displayName = "Certificados", allowedDependencies = "aprendizagem")
 package ifpr.edu.br.mooc.certificados;
 
 import org.springframework.modulith.ApplicationModule;

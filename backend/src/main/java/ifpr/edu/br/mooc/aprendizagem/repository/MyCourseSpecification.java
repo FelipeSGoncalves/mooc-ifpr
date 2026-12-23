@@ -1,7 +1,7 @@
-package ifpr.edu.br.mooc.repository.specification;
+package ifpr.edu.br.mooc.aprendizagem.repository;
 
+import ifpr.edu.br.mooc.aprendizagem.Enrollment;
 import ifpr.edu.br.mooc.entity.Course;
-import ifpr.edu.br.mooc.entity.Enrollment;
 import jakarta.persistence.criteria.*;
 import org.springframework.data.jpa.domain.Specification;
 

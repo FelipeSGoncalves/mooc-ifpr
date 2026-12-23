@@ -1,16 +1,16 @@
 package ifpr.edu.br.mooc.certificados.service;
 
-import ifpr.edu.br.mooc.entity.Campus;
+import ifpr.edu.br.mooc.aprendizagem.Enrollment;
+import ifpr.edu.br.mooc.aprendizagem.EnrollmentLookup;
 import ifpr.edu.br.mooc.certificados.entity.Certificate;
 import ifpr.edu.br.mooc.certificados.entity.CertificateRequest;
-import ifpr.edu.br.mooc.entity.Enrollment;
 import ifpr.edu.br.mooc.certificados.entity.CertificateRequestStatus;
-import ifpr.edu.br.mooc.exceptions.base.BadRequestException;
-import ifpr.edu.br.mooc.exceptions.base.NotFoundException;
-import ifpr.edu.br.mooc.exceptions.base.ForbiddenException;
 import ifpr.edu.br.mooc.certificados.repository.CertificateRepository;
 import ifpr.edu.br.mooc.certificados.repository.CertificateRequestRepository;
-import ifpr.edu.br.mooc.repository.EnrollmentRepository;
+import ifpr.edu.br.mooc.entity.Campus;
+import ifpr.edu.br.mooc.exceptions.base.BadRequestException;
+import ifpr.edu.br.mooc.exceptions.base.ForbiddenException;
+import ifpr.edu.br.mooc.exceptions.base.NotFoundException;
 import ifpr.edu.br.mooc.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +26,7 @@ import java.util.Optional;
 public class CertificateService {
 
     private final CertificateRepository certificateRepository;
-    private final EnrollmentRepository enrollmentRepository;
+    private final EnrollmentLookup enrollmentLookup;
     private final CertificateRequestRepository certificateRequestRepository;
     private final CryptographyService cryptographyService;
     private final PdfGeneratorService pdfGeneratorService;
@@ -47,7 +47,7 @@ public class CertificateService {
         log.info("Generating or retrieving certificate for enrollment: {}", enrollmentId);
 
         // 1. Buscar a inscrição
-        Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
+        Enrollment enrollment = enrollmentLookup.findById(enrollmentId)
                 .orElseThrow(() -> new NotFoundException("Inscrição não encontrada"));
 
         // 2. Verificar se o usuário atual é o dono da inscrição

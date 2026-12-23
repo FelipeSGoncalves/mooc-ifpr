@@ -1,10 +1,10 @@
-package ifpr.edu.br.mooc.mapper;
+package ifpr.edu.br.mooc.aprendizagem.mapper;
 
-import ifpr.edu.br.mooc.dto.enrollment.EnrollmentDTO;
-import ifpr.edu.br.mooc.dto.enrollment.EnrollmentRequestDTO;
-import ifpr.edu.br.mooc.dto.enrollment.MyCoursesResDto;
+import ifpr.edu.br.mooc.aprendizagem.Enrollment;
+import ifpr.edu.br.mooc.aprendizagem.dto.EnrollmentDTO;
+import ifpr.edu.br.mooc.aprendizagem.dto.EnrollmentRequestDTO;
+import ifpr.edu.br.mooc.aprendizagem.dto.MyCoursesResDto;
 import ifpr.edu.br.mooc.entity.Campus;
-import ifpr.edu.br.mooc.entity.Enrollment;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;

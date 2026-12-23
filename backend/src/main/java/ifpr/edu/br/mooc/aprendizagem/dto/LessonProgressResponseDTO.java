@@ -1,6 +1,6 @@
-package ifpr.edu.br.mooc.dto.lessonProgress;
+package ifpr.edu.br.mooc.aprendizagem.dto;
 
-import ifpr.edu.br.mooc.entity.LessonProgress;
+import ifpr.edu.br.mooc.aprendizagem.entity.LessonProgress;
 
 import java.time.LocalDateTime;
 

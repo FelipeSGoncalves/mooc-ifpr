@@ -3,6 +3,7 @@ package ifpr.edu.br.mooc.aprendizagem.service;
 import ifpr.edu.br.mooc.aprendizagem.Enrollment;
 import ifpr.edu.br.mooc.aprendizagem.entity.LessonProgress;
 import ifpr.edu.br.mooc.aprendizagem.repository.EnrollmentRepository;
+import ifpr.edu.br.mooc.aprendizagem.repository.EnrollmentRepository.CourseCount;
 import ifpr.edu.br.mooc.aprendizagem.repository.LessonProgressRepository;
 import ifpr.edu.br.mooc.catalogo.CourseEnrollments;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,12 @@ class CourseEnrollmentsImpl implements CourseEnrollments {
     @Override
     public boolean isEnrolled(Long userId, Long courseId) {
         return enrollmentRepository.existsByUserIdAndCourseId(userId, courseId);
+    }
+
+    @Override
+    public Map<Long, Long> countByCourse() {
+        return enrollmentRepository.countByCourse().stream()
+                .collect(Collectors.toMap(CourseCount::getCourseId, CourseCount::getTotal));
     }
 
     @Override

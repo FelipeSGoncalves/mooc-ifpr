@@ -17,13 +17,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class ModulesTest {
 
-    private static final String[] MODULES = {"..mooc.aprendizagem..", "..mooc.certificados.."};
+    private static final String[] MODULES = {
+            "..mooc.catalogo..", "..mooc.aprendizagem..", "..mooc.certificados.."
+    };
 
     @Test
     void modulosRespeitamOsLimites() {
         ApplicationModules modules = ApplicationModules.of(MoocApplication.class);
 
-        assertEquals(Set.of("Aprendizagem", "Certificados"),
+        assertEquals(Set.of("Catálogo", "Aprendizagem", "Certificados"),
                 modules.stream().map(ApplicationModule::getDisplayName).collect(Collectors.toSet()));
         modules.verify();
     }

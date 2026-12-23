@@ -8,14 +8,13 @@ import ifpr.edu.br.mooc.aprendizagem.exception.EnrollmentAlreadyExistsException;
 import ifpr.edu.br.mooc.aprendizagem.mapper.EnrollmentMapper;
 import ifpr.edu.br.mooc.aprendizagem.repository.EnrollmentRepository;
 import ifpr.edu.br.mooc.aprendizagem.repository.MyCourseSpecification;
+import ifpr.edu.br.mooc.catalogo.Course;
+import ifpr.edu.br.mooc.catalogo.CourseLookup;
 import ifpr.edu.br.mooc.dto.pageable.PageResponse;
-import ifpr.edu.br.mooc.entity.Course;
 import ifpr.edu.br.mooc.entity.User;
 import ifpr.edu.br.mooc.exceptions.base.NotFoundException;
 import ifpr.edu.br.mooc.exceptions.user.UserNotActiveException;
-import ifpr.edu.br.mooc.repository.CourseRepository;
 import ifpr.edu.br.mooc.repository.UserRepository;
-import ifpr.edu.br.mooc.service.CourseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -29,15 +28,14 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class EnrollmentService {
 
-    private final CourseService courseService;
+    private final CourseLookup courseLookup;
     private final EnrollmentRepository enrollmentRepository;
     private final UserRepository userRepository;
-    private final CourseRepository courseRepository;
     private final EnrollmentMapper mapper;
 
     @Transactional
     public EnrollmentDTO createEnrollment(EnrollmentRequestDTO dto, Long userId) {
-        Course course = courseRepository.findById(dto.cursoId()).orElseThrow(
+        Course course = courseLookup.findCourse(dto.cursoId()).orElseThrow(
                 () -> new NotFoundException("Curso não encontrado."));
 
         if (!course.getVisible())
@@ -70,9 +68,7 @@ public class EnrollmentService {
                 .map(enrollment -> {
                     MyCoursesResDto dto = mapper.toMyCoursesResDto(enrollment);
 
-                    String thumbnailUrl = enrollment.getCourse().getThumbnail() != null
-                            ? courseService.generateThumbnailUrl(enrollment.getCourse().getId())
-                            : null;
+                    String thumbnailUrl = courseLookup.findThumbnailUrl(enrollment.getCourse());
 
                     return new MyCoursesResDto(
                             dto.enrollmentId(),

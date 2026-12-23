@@ -9,11 +9,11 @@ import ifpr.edu.br.mooc.aprendizagem.entity.LessonProgress;
 import ifpr.edu.br.mooc.aprendizagem.exception.LessonNotBelongsToCourseException;
 import ifpr.edu.br.mooc.aprendizagem.repository.EnrollmentRepository;
 import ifpr.edu.br.mooc.aprendizagem.repository.LessonProgressRepository;
-import ifpr.edu.br.mooc.entity.Lesson;
+import ifpr.edu.br.mooc.catalogo.CourseLookup;
+import ifpr.edu.br.mooc.catalogo.Lesson;
 import ifpr.edu.br.mooc.exceptions.base.BadRequestException;
 import ifpr.edu.br.mooc.exceptions.base.ForbiddenException;
 import ifpr.edu.br.mooc.exceptions.base.NotFoundException;
-import ifpr.edu.br.mooc.repository.LessonRepository;
 import ifpr.edu.br.mooc.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,7 +38,7 @@ public class LessonProgressService {
     private final CurrentUserService currentUserService;
     private final LessonProgressRepository lessonProgressRepository;
     private final EnrollmentRepository enrollmentRepository;
-    private final LessonRepository lessonRepository;
+    private final CourseLookup courseLookup;
     private final ApplicationEventPublisher eventPublisher;
 
     /**
@@ -103,7 +103,7 @@ public class LessonProgressService {
             throw new ForbiddenException("Você não tem permissão para acessar esta inscrição.");
         }
 
-        Lesson lesson = lessonRepository.findById(lessonId)
+        Lesson lesson = courseLookup.findLesson(lessonId)
                 .orElseThrow(() -> new NotFoundException("Aula não encontrada"));
 
         if (!Objects.equals(lesson.getCourseId(), enrollment.getCourseId())) {

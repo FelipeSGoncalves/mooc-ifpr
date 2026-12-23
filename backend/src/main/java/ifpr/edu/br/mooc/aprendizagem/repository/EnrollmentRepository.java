@@ -34,6 +34,14 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long>, J
 
     List<Enrollment> findByUserId(Long userId);
 
+    @Query("SELECT e.courseId AS courseId, COUNT(e) AS total FROM Enrollment e GROUP BY e.courseId")
+    List<CourseCount> countByCourse();
+
+    interface CourseCount {
+        Long getCourseId();
+        Long getTotal();
+    }
+
     @EntityGraph(attributePaths = {"course", "course.campus", "course.knowledgeArea"})
     Page<Enrollment> findAll(Specification<Enrollment> spec, Pageable pageable);
 

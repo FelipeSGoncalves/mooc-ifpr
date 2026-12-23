@@ -2,12 +2,12 @@ package ifpr.edu.br.mooc.certificados.service;
 
 import ifpr.edu.br.mooc.aprendizagem.Enrollment;
 import ifpr.edu.br.mooc.aprendizagem.EnrollmentLookup;
+import ifpr.edu.br.mooc.catalogo.Campus;
 import ifpr.edu.br.mooc.certificados.entity.Certificate;
 import ifpr.edu.br.mooc.certificados.entity.CertificateRequest;
 import ifpr.edu.br.mooc.certificados.entity.CertificateRequestStatus;
 import ifpr.edu.br.mooc.certificados.repository.CertificateRepository;
 import ifpr.edu.br.mooc.certificados.repository.CertificateRequestRepository;
-import ifpr.edu.br.mooc.entity.Campus;
 import ifpr.edu.br.mooc.exceptions.base.BadRequestException;
 import ifpr.edu.br.mooc.exceptions.base.ForbiddenException;
 import ifpr.edu.br.mooc.exceptions.base.NotFoundException;

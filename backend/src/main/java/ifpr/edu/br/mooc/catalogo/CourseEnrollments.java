@@ -15,6 +15,11 @@ public interface CourseEnrollments {
      */
     Map<Long, Long> findEnrollmentIdsByCourse(Long userId);
 
+    /**
+     * Número de inscritos por curso. Cursos sem inscritos não aparecem.
+     */
+    Map<Long, Long> countByCourse();
+
     Optional<Progress> findProgress(Long userId, Long courseId);
 
     boolean isEnrolled(Long userId, Long courseId);

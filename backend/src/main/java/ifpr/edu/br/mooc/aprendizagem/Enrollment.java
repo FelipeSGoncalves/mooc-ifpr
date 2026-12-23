@@ -1,6 +1,6 @@
 package ifpr.edu.br.mooc.aprendizagem;
 
-import ifpr.edu.br.mooc.entity.Course;
+import ifpr.edu.br.mooc.catalogo.Course;
 import ifpr.edu.br.mooc.entity.User;
 import jakarta.persistence.*;
 import lombok.*;

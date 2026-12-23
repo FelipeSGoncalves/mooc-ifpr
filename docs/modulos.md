@@ -6,7 +6,7 @@ O backend é uma única aplicação, com um único banco, e está sendo dividido
 |---|---|---|---|
 | `certificados` | Solicitação, assinatura, PDF e verificação | `aprendizagem`, `catalogo`, `usuarios` | Pronto |
 | `aprendizagem` | Inscrição, progresso e conclusão | `catalogo`, `usuarios` | Pronto |
-| `catalogo` | Cursos, aulas, áreas e campi | `usuarios` | Só o contrato com a aprendizagem |
+| `catalogo` | Cursos, aulas, áreas e campi | `usuarios` | Pronto |
 | `usuarios` | Contas, login e perfis | Nenhum | A fazer |
 | `notificacoes` | E-mails | Só reage a eventos | A fazer |
 
@@ -23,8 +23,11 @@ O teste `ModulesTest` confere as regras com o [Spring Modulith](https://docs.spr
 - **Outros módulos** consultam as inscrições por `EnrollmentLookup`. Só `aprendizagem` altera uma inscrição.
 - **O catálogo** mostra a inscrição e o progresso do aluno em cada curso, mas não pode usar `aprendizagem`. Por isso, ele define a interface `CourseEnrollments`, e `aprendizagem` a implementa.
 - **Ao excluir uma aula**, `LessonService` publica `LessonDeletedEvent`, e `aprendizagem` apaga o progresso dela na mesma transação.
+- **Na lista por popularidade**, `aprendizagem` informa o número de inscritos, e `CourseService` ordena os cursos na memória. Isso serve para centenas de cursos. Com milhares, vale guardar o número de inscritos na tabela `curso`.
 
-Falta resolver no módulo `catalogo`: a lista de cursos por popularidade (`CourseRepository.findAllByPopularity`) ainda lê a tabela `inscricao` direto no SQL. O `ModulesTest` não enxerga consultas SQL.
+Os outros módulos consultam os cursos por `CourseLookup`. Só `catalogo` altera um curso.
+
+O `ModulesTest` não enxerga consultas SQL. Um módulo não deve ler a tabela de outro em uma consulta nativa.
 
 ## Conclusão do curso e certificado
 

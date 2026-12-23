@@ -2,13 +2,13 @@ package ifpr.edu.br.mooc.certificados.service;
 
 import ifpr.edu.br.mooc.aprendizagem.Enrollment;
 import ifpr.edu.br.mooc.aprendizagem.EnrollmentLookup;
+import ifpr.edu.br.mooc.catalogo.CourseLookup;
 import ifpr.edu.br.mooc.certificados.dto.CompletedCoursesResDto;
 import ifpr.edu.br.mooc.certificados.entity.CertificateRequest;
 import ifpr.edu.br.mooc.certificados.mapper.CompletedCoursesMapper;
 import ifpr.edu.br.mooc.certificados.repository.CertificateRequestRepository;
 import ifpr.edu.br.mooc.certificados.repository.CompletedCoursesSpecification;
 import ifpr.edu.br.mooc.dto.pageable.PageResponse;
-import ifpr.edu.br.mooc.service.CourseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class CompletedCoursesService {
 
-    private final CourseService courseService;
+    private final CourseLookup courseLookup;
     private final EnrollmentLookup enrollmentLookup;
     private final CertificateRequestRepository certificateRequestRepository;
     private final CompletedCoursesMapper mapper;
@@ -49,9 +49,7 @@ public class CompletedCoursesService {
                     : null;
 
             // Gera URL da thumbnail
-            String thumbnailUrl = enrollment.getCourse().getThumbnail() != null
-                    ? courseService.generateThumbnailUrl(enrollment.getCourse().getId())
-                    : null;
+            String thumbnailUrl = courseLookup.findThumbnailUrl(enrollment.getCourse());
 
             return mapper.toCompletedCoursesResDto(
                     enrollment,

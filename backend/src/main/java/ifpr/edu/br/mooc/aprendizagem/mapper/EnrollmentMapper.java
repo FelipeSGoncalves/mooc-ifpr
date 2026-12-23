@@ -4,7 +4,7 @@ import ifpr.edu.br.mooc.aprendizagem.Enrollment;
 import ifpr.edu.br.mooc.aprendizagem.dto.EnrollmentDTO;
 import ifpr.edu.br.mooc.aprendizagem.dto.EnrollmentRequestDTO;
 import ifpr.edu.br.mooc.aprendizagem.dto.MyCoursesResDto;
-import ifpr.edu.br.mooc.entity.Campus;
+import ifpr.edu.br.mooc.catalogo.Campus;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;

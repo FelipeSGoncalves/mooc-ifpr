@@ -27,7 +27,7 @@ O nome vem da gralha-azul, ave símbolo do Paraná. O projeto nasceu como MOOC I
 ## Estrutura
 
 ```
-mooc-ifpr/
+grallia/
 ├── backend/            API REST (Spring Boot)
 ├── frontend/           Interface web (Next.js)
 ├── docs/               Documentação do projeto

@@ -1,5 +1,6 @@
 package ifpr.edu.br.mooc.service;
 
+import ifpr.edu.br.mooc.aprendizagem.CourseCompletedEvent;
 import ifpr.edu.br.mooc.dto.lessonProgress.LessonProgressResponseDTO;
 import ifpr.edu.br.mooc.dto.lessonProgress.ReqLessonProgressDTO;
 import ifpr.edu.br.mooc.dto.lessonProgress.ReqWatchTimeDTO;
@@ -16,6 +17,7 @@ import ifpr.edu.br.mooc.repository.LessonRepository;
 import ifpr.edu.br.mooc.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,7 +39,7 @@ public class LessonProgressService {
     private final LessonProgressRepository lessonProgressRepository;
     private final EnrollmentRepository enrollmentRepository;
     private final LessonRepository lessonRepository;
-    private final CertificateRequestService certificateRequestService;
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * Marca ou desmarca a aula como concluída. Só marca se o aluno já assistiu ao mínimo do vídeo.
@@ -141,7 +143,7 @@ public class LessonProgressService {
         enrollment.setCompleted(true);
         enrollment.setCompletedAt(LocalDateTime.now());
         enrollmentRepository.save(enrollment);
-        certificateRequestService.createCertificateRequest(enrollment.getId());
+        eventPublisher.publishEvent(new CourseCompletedEvent(enrollment.getId()));
         log.info("Enrollment {} completed", enrollment.getId());
     }
 }

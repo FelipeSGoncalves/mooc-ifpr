@@ -62,6 +62,7 @@ Instruções separadas em [`backend/README.md`](backend/README.md) e [`frontend/
 - [Requisitos e regras de negócio](docs/requisitos.md)
 - [Banco de dados](docs/banco-de-dados.md)
 - [Certificados digitais: geração e verificação](docs/certificados.md)
+- [Módulos do backend](docs/modulos.md)
 - [Marca: como trocar nome e logo](docs/marca.md)
 - [Envio de e-mails: Gmail e outros provedores](docs/email.md)
 - [Revisão dos orientadores: pontos e status](docs/revisao-orientadores.md)

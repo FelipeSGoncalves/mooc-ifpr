@@ -1,11 +1,9 @@
 package ifpr.edu.br.mooc.service;
 
-import ifpr.edu.br.mooc.dto.enrollment.CompletedCoursesResDto;
 import ifpr.edu.br.mooc.dto.enrollment.EnrollmentDTO;
 import ifpr.edu.br.mooc.dto.enrollment.EnrollmentRequestDTO;
 import ifpr.edu.br.mooc.dto.enrollment.MyCoursesResDto;
 import ifpr.edu.br.mooc.dto.pageable.PageResponse;
-import ifpr.edu.br.mooc.entity.CertificateRequest;
 import ifpr.edu.br.mooc.entity.Course;
 import ifpr.edu.br.mooc.entity.Enrollment;
 import ifpr.edu.br.mooc.entity.User;
@@ -13,11 +11,9 @@ import ifpr.edu.br.mooc.exceptions.base.NotFoundException;
 import ifpr.edu.br.mooc.exceptions.enrollment.EnrollmentAlreadyExistsException;
 import ifpr.edu.br.mooc.exceptions.user.UserNotActiveException;
 import ifpr.edu.br.mooc.mapper.EnrollmentMapper;
-import ifpr.edu.br.mooc.repository.CertificateRequestRepository;
 import ifpr.edu.br.mooc.repository.CourseRepository;
 import ifpr.edu.br.mooc.repository.EnrollmentRepository;
 import ifpr.edu.br.mooc.repository.UserRepository;
-import ifpr.edu.br.mooc.repository.specification.CompletedCoursesSpecification;
 import ifpr.edu.br.mooc.repository.specification.MyCourseSpecification;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,7 +33,6 @@ public class EnrollmentService {
     private final EnrollmentRepository enrollmentRepository;
     private final UserRepository userRepository;
     private final CourseRepository courseRepository;
-    private final CertificateRequestRepository certificateRequestRepository;
     private final EnrollmentMapper mapper;
 
     @Value("${server.base-url:http://localhost:8080}")
@@ -105,47 +100,6 @@ public class EnrollmentService {
                 enrollmentPage.isFirst(),
                 enrollmentPage.isLast()
         );
-    }
-
-    @Transactional(readOnly = true)
-    public PageResponse<CompletedCoursesResDto> getCoursesWithCertificateStatus(
-            CompletedCoursesSpecification spec,
-            Pageable pageable
-    ) {
-        Page<Enrollment> enrollments = enrollmentRepository.findAll(spec, pageable);
-
-        Page<CompletedCoursesResDto> completedCoursesPage = enrollments.map(enrollment -> {
-            // Busca a solicitação de certificado
-            CertificateRequest certificateRequest = certificateRequestRepository
-                    .findByEnrollmentId(enrollment.getId())
-                    .orElse(null);
-
-            // Extrai informações do certificado
-            String certificateStatus = certificateRequest != null
-                    ? certificateRequest.getStatus().getCode()
-                    : null;
-            String certificateStatusDescription = certificateRequest != null
-                    ? certificateRequest.getStatus().getDescription()
-                    : null;
-            String certificateRequestId = certificateRequest != null
-                    ? certificateRequest.getId()
-                    : null;
-
-            // Gera URL da thumbnail
-            String thumbnailUrl = enrollment.getCourse().getThumbnail() != null
-                    ? courseService.generateThumbnailUrl(enrollment.getCourse().getId())
-                    : null;
-
-            return mapper.toCompletedCoursesResDto(
-                    enrollment,
-                    certificateStatus,
-                    certificateStatusDescription,
-                    certificateRequestId,
-                    thumbnailUrl
-            );
-        });
-
-        return new PageResponse<>(completedCoursesPage);
     }
 
 }

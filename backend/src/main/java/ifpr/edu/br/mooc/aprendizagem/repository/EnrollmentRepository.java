@@ -1,7 +1,7 @@
-package ifpr.edu.br.mooc.repository;
+package ifpr.edu.br.mooc.aprendizagem.repository;
 
 import jakarta.persistence.LockModeType;
-import ifpr.edu.br.mooc.entity.Enrollment;
+import ifpr.edu.br.mooc.aprendizagem.Enrollment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;

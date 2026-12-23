@@ -1,22 +1,22 @@
-package ifpr.edu.br.mooc.service;
+package ifpr.edu.br.mooc.aprendizagem.service;
 
-import ifpr.edu.br.mooc.dto.enrollment.EnrollmentDTO;
-import ifpr.edu.br.mooc.dto.enrollment.EnrollmentRequestDTO;
-import ifpr.edu.br.mooc.dto.enrollment.MyCoursesResDto;
+import ifpr.edu.br.mooc.aprendizagem.Enrollment;
+import ifpr.edu.br.mooc.aprendizagem.dto.EnrollmentDTO;
+import ifpr.edu.br.mooc.aprendizagem.dto.EnrollmentRequestDTO;
+import ifpr.edu.br.mooc.aprendizagem.dto.MyCoursesResDto;
+import ifpr.edu.br.mooc.aprendizagem.exception.EnrollmentAlreadyExistsException;
+import ifpr.edu.br.mooc.aprendizagem.mapper.EnrollmentMapper;
+import ifpr.edu.br.mooc.aprendizagem.repository.EnrollmentRepository;
+import ifpr.edu.br.mooc.aprendizagem.repository.MyCourseSpecification;
 import ifpr.edu.br.mooc.dto.pageable.PageResponse;
 import ifpr.edu.br.mooc.entity.Course;
-import ifpr.edu.br.mooc.entity.Enrollment;
 import ifpr.edu.br.mooc.entity.User;
 import ifpr.edu.br.mooc.exceptions.base.NotFoundException;
-import ifpr.edu.br.mooc.exceptions.enrollment.EnrollmentAlreadyExistsException;
 import ifpr.edu.br.mooc.exceptions.user.UserNotActiveException;
-import ifpr.edu.br.mooc.mapper.EnrollmentMapper;
 import ifpr.edu.br.mooc.repository.CourseRepository;
-import ifpr.edu.br.mooc.repository.EnrollmentRepository;
 import ifpr.edu.br.mooc.repository.UserRepository;
-import ifpr.edu.br.mooc.repository.specification.MyCourseSpecification;
+import ifpr.edu.br.mooc.service.CourseService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -34,9 +34,6 @@ public class EnrollmentService {
     private final UserRepository userRepository;
     private final CourseRepository courseRepository;
     private final EnrollmentMapper mapper;
-
-    @Value("${server.base-url:http://localhost:8080}")
-    private String baseUrl;
 
     @Transactional
     public EnrollmentDTO createEnrollment(EnrollmentRequestDTO dto, Long userId) {

@@ -6,7 +6,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModule;
 import org.springframework.modulith.core.ApplicationModules;
 
-import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,11 +17,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class ModulesTest {
 
+    private static final String[] MODULES = {"..mooc.aprendizagem..", "..mooc.certificados.."};
+
     @Test
     void modulosRespeitamOsLimites() {
         ApplicationModules modules = ApplicationModules.of(MoocApplication.class);
 
-        assertEquals(List.of("Certificados"), modules.stream().map(ApplicationModule::getDisplayName).toList());
+        assertEquals(Set.of("Aprendizagem", "Certificados"),
+                modules.stream().map(ApplicationModule::getDisplayName).collect(Collectors.toSet()));
         modules.verify();
     }
 
@@ -28,9 +32,9 @@ class ModulesTest {
      * O Modulith não olha o código que ainda não virou módulo, então esta regra cobre esse lado.
      */
     @Test
-    void ninguemDependeDeCertificados() {
-        noClasses().that().resideOutsideOfPackage("..mooc.certificados..")
-                .should().dependOnClassesThat().resideInAPackage("..mooc.certificados..")
+    void codigoSemModuloNaoUsaOsModulos() {
+        noClasses().that().resideOutsideOfPackages(MODULES)
+                .should().dependOnClassesThat().resideInAnyPackage(MODULES)
                 .check(new ClassFileImporter()
                         .withImportOption(new ImportOption.DoNotIncludeTests())
                         .importPackages("ifpr.edu.br.mooc"));

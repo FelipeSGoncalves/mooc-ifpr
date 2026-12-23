@@ -1,4 +1,4 @@
-package ifpr.edu.br.mooc.exceptions.lesson;
+package ifpr.edu.br.mooc.aprendizagem.exception;
 
 import ifpr.edu.br.mooc.exceptions.base.BadRequestException;
 

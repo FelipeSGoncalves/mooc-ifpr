@@ -1,6 +1,7 @@
-package ifpr.edu.br.mooc;
+package ifpr.edu.br.mooc.aprendizagem;
 
 import tools.jackson.databind.JsonNode;
+import ifpr.edu.br.mooc.IntegrationTest;
 import ifpr.edu.br.mooc.entity.User;
 import ifpr.edu.br.mooc.entity.enums.UserRole;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,8 +10,10 @@ import org.springframework.http.HttpMethod;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -166,6 +169,79 @@ class LearningFlowTest extends IntegrationTest {
 
         assertEquals(1, count("progresso_aula", enrollmentId));
         assertEquals(1, count("solicitacao_certificado", enrollmentId));
+    }
+
+    @Test
+    void listaDeCursosConsideraAInscricao() throws Exception {
+        long hiddenId = createCourse(admin, 1);
+        long openId = createCourse(admin, 1);
+        long enrollmentId = enroll(student, hiddenId);
+        call(HttpMethod.PATCH, "/courses/" + hiddenId, admin, Map.of("visivel", false)).andExpect(status().isOk());
+        User outsider = createUser(UserRole.STUDENT);
+
+        for (String sort : List.of("id", "popularidade")) {
+            Map<Long, JsonNode> all = courses(student, sort, "");
+            assertEquals(enrollmentId, all.get(hiddenId).get("enrollmentId").asLong());
+            assertTrue(all.get(openId).get("enrollmentId").isNull());
+            assertEquals(Set.of(hiddenId), courses(student, sort, "&enrolled=true").keySet());
+            assertEquals(Set.of(hiddenId), courses(student, sort, "&visible=false").keySet());
+
+            Set<Long> notEnrolled = courses(student, sort, "&enrolled=false").keySet();
+            assertTrue(notEnrolled.contains(openId));
+            assertFalse(notEnrolled.contains(hiddenId));
+
+            assertTrue(courses(outsider, sort, "&enrolled=true").isEmpty());
+            assertTrue(courses(outsider, sort, "&visible=false").isEmpty());
+            assertTrue(courses(outsider, sort, "&enrolled=false").containsKey(openId));
+            assertTrue(courses(admin, sort, "&visible=false").containsKey(hiddenId));
+            for (User user : new User[]{outsider, null}) {
+                assertTrue(courses(user, sort, "").containsKey(openId));
+                assertFalse(courses(user, sort, "").containsKey(hiddenId));
+            }
+        }
+    }
+
+    private Map<Long, JsonNode> courses(User user, String sort, String filter) throws Exception {
+        JsonNode content = json(call(HttpMethod.GET, "/courses?size=1000&sortBy=" + sort + filter, user, null)
+                .andExpect(status().isOk())).get("conteudo");
+        Map<Long, JsonNode> byId = new HashMap<>();
+        content.forEach(course -> byId.put(course.get("id").asLong(), course));
+        return byId;
+    }
+
+    @Test
+    void aulasDeCursoOcultoSoAparecemParaAdminEInscritos() throws Exception {
+        long courseId = createCourse(admin, 1);
+        enroll(student, courseId);
+        call(HttpMethod.PATCH, "/courses/" + courseId, admin, Map.of("visivel", false)).andExpect(status().isOk());
+
+        String path = "/courses/" + courseId + "/lessons";
+        call(HttpMethod.GET, path, null, null).andExpect(status().isNotFound());
+        call(HttpMethod.GET, path, createUser(UserRole.STUDENT), null).andExpect(status().isNotFound());
+        call(HttpMethod.GET, path, student, null).andExpect(status().isOk());
+        call(HttpMethod.GET, path, admin, null).andExpect(status().isOk());
+    }
+
+    @Test
+    void excluirAulaApagaOProgressoDela() throws Exception {
+        long courseId = createCourse(admin, 2);
+        long enrollmentId = enroll(student, courseId);
+        JsonNode lessons = course(student, courseId).get("aulas");
+        long deletedId = lessons.get(0).get("id").asLong();
+        long keptId = lessons.get(1).get("id").asLong();
+        completeLesson(student, enrollmentId, deletedId);
+        reportWatchTime(student, enrollmentId, keptId, 0);
+
+        call(HttpMethod.DELETE, "/courses/" + courseId + "/lessons/" + deletedId, admin, null)
+                .andExpect(status().isNoContent());
+
+        JsonNode updated = course(student, courseId);
+        assertEquals(1, updated.get("aulas").size());
+        assertEquals(keptId, updated.get("aulas").get(0).get("id").asLong());
+        assertEquals(1, updated.get("aulas").get(0).get("ordemAula").asInt());
+        assertEquals(0, updated.get("inscricaoInfo").get("aulasConcluidas").asInt());
+        assertEquals(1, updated.get("inscricaoInfo").get("totalAulas").asInt());
+        assertEquals(1, count("progresso_aula", enrollmentId));
     }
 
     private Integer count(String table, long enrollmentId) {

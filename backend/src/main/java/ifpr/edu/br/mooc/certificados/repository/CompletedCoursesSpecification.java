@@ -1,9 +1,9 @@
 package ifpr.edu.br.mooc.certificados.repository;
 
+import ifpr.edu.br.mooc.aprendizagem.Enrollment;
 import ifpr.edu.br.mooc.certificados.entity.CertificateRequest;
-import ifpr.edu.br.mooc.entity.Course;
-import ifpr.edu.br.mooc.entity.Enrollment;
 import ifpr.edu.br.mooc.certificados.entity.CertificateRequestStatus;
+import ifpr.edu.br.mooc.entity.Course;
 import jakarta.persistence.criteria.*;
 import org.springframework.data.jpa.domain.Specification;
 

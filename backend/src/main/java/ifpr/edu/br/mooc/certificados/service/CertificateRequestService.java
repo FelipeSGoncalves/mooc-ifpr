@@ -1,19 +1,19 @@
 package ifpr.edu.br.mooc.certificados.service;
 
+import ifpr.edu.br.mooc.aprendizagem.Enrollment;
+import ifpr.edu.br.mooc.aprendizagem.EnrollmentLookup;
 import ifpr.edu.br.mooc.certificados.dto.CertificateRequestBatchUpdateDto;
 import ifpr.edu.br.mooc.certificados.dto.CertificateRequestResDto;
 import ifpr.edu.br.mooc.certificados.dto.CertificateRequestUpdateDto;
-import ifpr.edu.br.mooc.dto.pageable.PageResponse;
 import ifpr.edu.br.mooc.certificados.entity.CertificateRequest;
-import ifpr.edu.br.mooc.entity.Enrollment;
 import ifpr.edu.br.mooc.certificados.entity.CertificateRequestStatus;
+import ifpr.edu.br.mooc.certificados.mapper.CertificateRequestMapper;
+import ifpr.edu.br.mooc.certificados.repository.CertificateRequestRepository;
+import ifpr.edu.br.mooc.certificados.repository.CertificateRequestSpecification;
+import ifpr.edu.br.mooc.dto.pageable.PageResponse;
 import ifpr.edu.br.mooc.exceptions.base.BadRequestException;
 import ifpr.edu.br.mooc.exceptions.base.ConflictException;
 import ifpr.edu.br.mooc.exceptions.base.NotFoundException;
-import ifpr.edu.br.mooc.certificados.mapper.CertificateRequestMapper;
-import ifpr.edu.br.mooc.certificados.repository.CertificateRequestRepository;
-import ifpr.edu.br.mooc.repository.EnrollmentRepository;
-import ifpr.edu.br.mooc.certificados.repository.CertificateRequestSpecification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -31,7 +31,7 @@ import java.util.List;
 public class CertificateRequestService {
 
     private final CertificateRequestRepository certificateRequestRepository;
-    private final EnrollmentRepository enrollmentRepository;
+    private final EnrollmentLookup enrollmentLookup;
     private final CertificateRequestMapper mapper;
     private final AutoApproveConfigService autoApproveConfigService;
 
@@ -39,7 +39,7 @@ public class CertificateRequestService {
     public CertificateRequestResDto createCertificateRequest(Long enrollmentId) {
         log.info("Creating certificate request for enrollment: {}", enrollmentId);
 
-        Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
+        Enrollment enrollment = enrollmentLookup.findById(enrollmentId)
                 .orElseThrow(() -> new NotFoundException("Inscrição não encontrada"));
 
         if (!enrollment.getCompleted()) {

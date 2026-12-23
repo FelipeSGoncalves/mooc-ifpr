@@ -1,4 +1,4 @@
-package ifpr.edu.br.mooc.dto.enrollment;
+package ifpr.edu.br.mooc.aprendizagem.dto;
 
 public record MyCoursesResDto(
         Long enrollmentId,

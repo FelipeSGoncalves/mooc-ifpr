@@ -1,12 +1,12 @@
 package ifpr.edu.br.mooc.repository.specification;
 
 import ifpr.edu.br.mooc.entity.Course;
-import ifpr.edu.br.mooc.entity.Enrollment;
 import lombok.ToString;
 import org.springframework.data.jpa.domain.Specification;
 import jakarta.persistence.criteria.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 @ToString
 public class CourseSpecification implements Specification<Course> {
@@ -17,17 +17,20 @@ public class CourseSpecification implements Specification<Course> {
     private final Long campusId;
     private final Boolean enrolled;
     private final boolean isAdmin;
-    private final Long userId;
+    private final Set<Long> enrolledCourseIds;
 
+    /**
+     * @param enrolledCourseIds cursos em que o usuário está inscrito, ou nulo se ele não estiver logado
+     */
     public CourseSpecification(String name, Boolean visible, Long knowledgeAreaId, Long campusId,
-                               Boolean enrolled, boolean isAdmin, Long userId) {
+                               Boolean enrolled, boolean isAdmin, Set<Long> enrolledCourseIds) {
         this.name = name;
         this.visible = visible;
         this.knowledgeAreaId = knowledgeAreaId;
         this.campusId = campusId;
         this.enrolled = enrolled;
         this.isAdmin = isAdmin;
-        this.userId = userId;
+        this.enrolledCourseIds = enrolledCourseIds;
     }
 
     @Override
@@ -47,30 +50,20 @@ public class CourseSpecification implements Specification<Course> {
             if (visible != null && visible) {
                 predicates.add(cb.equal(root.get("visible"), true));
             } else if (visible != null && !visible) {
-                if (userId != null) {
-                    Subquery<Long> enrolledCoursesSubquery = query.subquery(Long.class);
-                    Root<Enrollment> enrollmentRoot = enrolledCoursesSubquery.from(Enrollment.class);
-                    enrolledCoursesSubquery.select(enrollmentRoot.get("courseId"));
-                    enrolledCoursesSubquery.where(cb.equal(enrollmentRoot.get("userId"), userId));
-
+                if (enrolledCourseIds != null) {
                     predicates.add(cb.and(
                             cb.equal(root.get("visible"), false),
-                            root.get("id").in(enrolledCoursesSubquery)
+                            root.get("id").in(enrolledCourseIds)
                     ));
                 } else {
                     predicates.add(cb.equal(root.get("visible"), true));
                     predicates.add(cb.equal(root.get("visible"), false));
                 }
             } else {
-                if (userId != null) {
-                    Subquery<Long> enrolledCoursesSubquery = query.subquery(Long.class);
-                    Root<Enrollment> enrollmentRoot = enrolledCoursesSubquery.from(Enrollment.class);
-                    enrolledCoursesSubquery.select(enrollmentRoot.get("courseId"));
-                    enrolledCoursesSubquery.where(cb.equal(enrollmentRoot.get("userId"), userId));
-
+                if (enrolledCourseIds != null) {
                     predicates.add(cb.or(
                             cb.equal(root.get("visible"), true),
-                            root.get("id").in(enrolledCoursesSubquery)
+                            root.get("id").in(enrolledCourseIds)
                     ));
                 } else {
                     predicates.add(cb.equal(root.get("visible"), true));
@@ -89,18 +82,13 @@ public class CourseSpecification implements Specification<Course> {
         }
 
         // Filtro de matrícula (enrolled)
-        if (enrolled != null && userId != null) {
-            Subquery<Long> enrolledCoursesSubquery = query.subquery(Long.class);
-            Root<Enrollment> enrollmentRoot = enrolledCoursesSubquery.from(Enrollment.class);
-            enrolledCoursesSubquery.select(enrollmentRoot.get("courseId"));
-            enrolledCoursesSubquery.where(cb.equal(enrollmentRoot.get("userId"), userId));
-
+        if (enrolled != null && enrolledCourseIds != null) {
             if (enrolled) {
                 // Cursos onde está matriculado
-                predicates.add(root.get("id").in(enrolledCoursesSubquery));
+                predicates.add(root.get("id").in(enrolledCourseIds));
             } else {
                 // Cursos onde NÃO está matriculado
-                predicates.add(cb.not(root.get("id").in(enrolledCoursesSubquery)));
+                predicates.add(cb.not(root.get("id").in(enrolledCourseIds)));
             }
         }
 

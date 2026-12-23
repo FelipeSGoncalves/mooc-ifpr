@@ -1,25 +1,24 @@
 package ifpr.edu.br.mooc.service;
 
+import ifpr.edu.br.mooc.catalogo.CourseEnrollments;
+import ifpr.edu.br.mooc.catalogo.LessonDeletedEvent;
 import ifpr.edu.br.mooc.dto.lesson.*;
 import ifpr.edu.br.mooc.entity.Course;
-import ifpr.edu.br.mooc.entity.Enrollment;
 import ifpr.edu.br.mooc.entity.Lesson;
 import ifpr.edu.br.mooc.exceptions.base.BadRequestException;
 import ifpr.edu.br.mooc.exceptions.base.NotFoundException;
 import ifpr.edu.br.mooc.exceptions.base.UnauthorizedException;
 import ifpr.edu.br.mooc.mapper.LessonMapper;
 import ifpr.edu.br.mooc.repository.CourseRepository;
-import ifpr.edu.br.mooc.repository.EnrollmentRepository;
-import ifpr.edu.br.mooc.repository.LessonProgressRepository;
 import ifpr.edu.br.mooc.repository.LessonRepository;
 import ifpr.edu.br.mooc.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -30,8 +29,8 @@ public class LessonService {
 
     private final LessonRepository lessonRepository;
     private final CourseRepository courseRepository;
-    private final EnrollmentRepository enrollmentRepository;
-    private final LessonProgressRepository lessonProgressRepository;
+    private final CourseEnrollments courseEnrollments;
+    private final ApplicationEventPublisher eventPublisher;
     private final CurrentUserService currentUserService;
     private final LessonMapper mapper;
 
@@ -203,8 +202,7 @@ public class LessonService {
 
         Integer deletedOrder = lesson.getLessonOrder();
 
-        log.info("Deleting all lesson progress for lesson {}", lessonId);
-        lessonProgressRepository.deleteByLessonId(lessonId);
+        eventPublisher.publishEvent(new LessonDeletedEvent(lessonId));
 
         log.info("Deleting lesson {}", lessonId);
         lessonRepository.delete(lesson);
@@ -236,10 +234,7 @@ public class LessonService {
             }
 
             // Verificar se o aluno está inscrito no curso
-            Optional<Enrollment> enrollmentOpt = enrollmentRepository
-                    .findByUserIdAndCourseId(userId, course.getId());
-
-            if (enrollmentOpt.isEmpty()) {
+            if (!courseEnrollments.isEnrolled(userId, course.getId())) {
                 // Usuário logado mas não inscrito em curso invisível
                 log.warn("User {} attempted to access lessons from invisible course {} without enrollment",
                         userId, course.getId());

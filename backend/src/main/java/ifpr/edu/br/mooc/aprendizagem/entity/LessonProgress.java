@@ -1,5 +1,7 @@
-package ifpr.edu.br.mooc.entity;
+package ifpr.edu.br.mooc.aprendizagem.entity;
 
+import ifpr.edu.br.mooc.aprendizagem.Enrollment;
+import ifpr.edu.br.mooc.entity.Lesson;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
